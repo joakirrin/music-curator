@@ -186,14 +186,14 @@ button { cursor: pointer; }
 .main-head .round-t { font-size: 1.75rem; }
 .desk-tools { display: flex; gap: 8px; align-items: center; padding: 12px 28px; }
 .desk-tools .search { max-width: 340px; }
-.filter { height: 36px; padding: 0 12px; border-radius: 18px; border: 1.5px solid var(--rule); background: var(--stock); font-size: .875rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.filter { white-space: nowrap; flex: none; height: 36px; padding: 0 12px; border-radius: 18px; border: 1.5px solid var(--rule); background: var(--stock); font-size: .875rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .filter.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-.table { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.table { padding: 0 20px 12px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; min-height: 0; flex: 1; }
 .thead, .trow { display: grid; grid-template-columns: 40px minmax(0,1.3fr) minmax(0,1.5fr) 112px 150px 32px; align-items: center; gap: 12px; padding: 0 10px; }
 .thead { font-size: .8125rem; color: var(--ink-2); font-weight: 600; height: 32px; }
 .thead button { border: 0; background: none; padding: 0; font-weight: 600; color: inherit; display: inline-flex; gap: 4px; align-items: center; }
 .thead svg { width: 12px; height: 12px; }
-.trow { background: var(--stock); border-radius: 8px; height: 60px; position: relative; box-shadow: 0 1px 2px rgba(27,31,59,.1); }
+.trow { background: var(--stock); border-radius: 8px; height: 54px; flex: none; position: relative; box-shadow: 0 1px 2px rgba(27,31,59,.1); }
 .trow .seg { border-left: 2px dashed var(--rule); padding-left: 10px; align-self: stretch; align-items: center; }
 .trow .cover { width: 40px; height: 40px; }
 .trow .t-title { font-size: .9375rem; }
@@ -262,6 +262,7 @@ button { cursor: pointer; }
 .pick span { font-size: .8125rem; color: var(--ink-2); }
 .check { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; background: var(--teal); color: #fff; display: grid; place-items: center; flex: none; }
 .check svg { width: 16px; height: 16px; }
+.pick .check { color: #fff; font-size: 0; }
 .check.off { background: var(--stock); border: 2px solid var(--rule); }
 .picks-head { display: flex; justify-content: space-between; padding: 10px; font-size: .875rem; font-weight: 600; border-bottom: 1.5px solid var(--rule); }
 .picks-head button { border: 0; background: none; color: var(--teal); font-weight: 700; padding: 0; }
@@ -317,17 +318,111 @@ button { cursor: pointer; }
 .pl-item { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1.5px solid var(--paper); }
 .pl-item.on { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); border-radius: 10px; margin: 4px 8px; padding: 8px; }
 .pl-item .mosaic { width: 44px; height: 44px; }
-.pl-detail { padding: 24px 28px; overflow: hidden; }
+.pl-detail { padding: 24px 28px; overflow: hidden; position: relative; }
 .pl-detail-head { display: flex; gap: 20px; align-items: flex-end; margin-bottom: 18px; }
 .pl-detail-head .mosaic { width: 120px; height: 120px; border-radius: 10px; }
 .pl-detail-head h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 6px; }
 .pl-detail .pl-actions { padding: 0; max-width: 520px; }
+
+/* ===== inventory additions ===== */
+.notice { display: flex; align-items: center; gap: 8px; margin: 10px 16px 0; padding: 0 4px 0 12px; height: 40px; border-radius: 10px; background: #fff6dc; color: #4d3800; font-size: .875rem; font-weight: 600; }
+.notice svg { width: 16px; height: 16px; flex: none; }
+.notice .link-btn { margin-left: auto; }
+.link-btn { border: 0; background: none; font-weight: 700; font-size: .875rem; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 40px; padding: 0 8px; }
+.link-btn.light { color: #fff; }
+.acct { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1.5px solid var(--paper); }
+.acct b { display: block; font-size: .9375rem; }
+.acct span { font-size: .8125rem; color: var(--ink-2); }
+.acct > button { margin-left: auto; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; display: grid; place-items: center; flex: none; }
+.avatar.yt { background: var(--magenta-tint); color: var(--magenta); }
+.avatar svg { width: 20px; height: 20px; }
+.yt-btn { color: var(--magenta) !important; border-color: var(--magenta) !important; }
+.side-acct { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #343a63; }
+.acct.dark { border: 0; padding: 4px; }
+.acct.dark b, .acct.dark span { white-space: nowrap; }
+.acct.dark .link-btn { white-space: nowrap; padding: 0 4px; font-size: .8125rem; }
+.acct.dark span { color: #b9bfdc; }
+.yt-connect { height: 40px; border-radius: 8px; border: 1.5px solid #4a5072; background: transparent; color: #fff; font-weight: 600; display: flex; align-items: center; gap: 8px; justify-content: center; font-size: .875rem; }
+.yt-connect svg { width: 18px; height: 18px; }
+.yt-connect.ghost { border-color: transparent; color: #b9bfdc; }
+.filter.warnf { border-color: #f2d27a; background: #fff6dc; color: #4d3800; }
+.filter svg { vertical-align: middle; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid var(--rule); background: var(--stock); font-weight: 600; font-size: .875rem; }
+.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.grp { font-size: .8125rem; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; }
+.meter { height: 8px; border-radius: 4px; background: var(--paper); overflow: hidden; margin: 6px 0 16px; }
+.meter i { display: block; height: 100%; width: 25%; background: var(--teal); }
+
+.detail-top { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.detail-top .cover { width: 72px; height: 72px; border-radius: 8px; }
+.edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.edit-grid .field { margin-bottom: 8px; }
+.edit-grid .field input { height: 40px; }
+.edit-grid .field.full { grid-column: 1 / -1; }
+.gpt-note { background: var(--paper); border-radius: 10px; padding: 10px 12px; font-size: .875rem; line-height: 1.4; margin-bottom: 10px; }
+.gpt-note b { display: block; font-size: .75rem; color: var(--ink-2); margin-bottom: 2px; }
+.listen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.listen button { height: 44px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--stock); font-size: .75rem; font-weight: 700; }
+.row-acts { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.row-acts .mini { height: 40px; padding: 0 12px; }
+.in-pl { font-size: .8125rem; color: var(--teal); font-weight: 700; }
+textarea.fb { width: 100%; height: 64px; border-radius: 10px; border: 1.5px solid var(--rule); padding: 10px 12px; font: inherit; font-size: .9375rem; resize: none; margin-bottom: 10px; }
+.danger-link { border: 0; background: none; color: var(--magenta); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; }
+.danger-link svg { width: 18px; height: 18px; }
+
+.stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.stat div { background: var(--paper); border-radius: 10px; padding: 10px; text-align: center; font-size: .75rem; color: var(--ink-2); }
+.stat b { display: block; font-size: 1.25rem; color: var(--ink); }
+.fail-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1.5px solid var(--paper); font-size: .875rem; }
+.fail-row svg { width: 16px; height: 16px; color: var(--magenta); flex: none; }
+.radio-card { display: flex; gap: 10px; padding: 12px; border: 1.5px solid var(--rule); border-radius: 12px; margin-bottom: 8px; align-items: flex-start; }
+.radio-card svg { width: 22px; height: 22px; color: var(--rule); flex: none; }
+.radio-card.on { border-color: var(--teal); background: var(--teal-tint); }
+.radio-card.on svg { color: var(--teal); }
+.radio-card b { display: block; }
+.radio-card span { font-size: .8125rem; color: var(--ink-2); }
+
+.chat-m { background: var(--stock); }
+.chat-m .chat-head { padding: 12px 8px 10px 16px; }
+.chat-m .chat-body { overflow: hidden; }
+.vprog { background: var(--paper); border-radius: 12px; padding: 12px; font-size: .875rem; }
+.vprog .top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.vprog .meter { margin: 8px 0 6px; }
+.vprog .meter i { width: 62%; }
+.vprog small { color: var(--ink-2); }
+.cancel-v { border: 0; background: none; color: var(--magenta); font-weight: 700; font-size: .8125rem; min-height: 36px; }
+
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px 60px; }
+.empty svg.big { width: 96px; height: 96px; margin-bottom: 16px; }
+.empty h2 { font-size: 1.5rem; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.02em; }
+.empty p { color: var(--ink-2); line-height: 1.5; margin: 0 0 20px; }
+.empty .btn-full { max-width: 280px; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 96px; background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 16px 32px -12px rgba(0,0,0,.5); font-size: .9375rem; }
+.toast span small { display: block; color: #b9bfdc; font-size: .8125rem; }
+.toast button { margin-left: auto; height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--sun); color: var(--ink); font-weight: 800; }
+.signin { display: flex; gap: 8px; margin-top: 12px; width: 100%; max-width: 280px; }
+.signin button { flex: 1; height: 44px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--stock); font-weight: 700; font-size: .875rem; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.signin svg { width: 18px; height: 18px; }
+.signin .sp svg { color: #1db954; }
+.signin .yt svg { color: var(--magenta); }
+
+.inv { width: 100%; border-collapse: collapse; font-size: .9375rem; background: var(--stock); border-radius: 12px; overflow: hidden; }
+.inv th, .inv td { text-align: left; padding: 10px 14px; border-bottom: 1.5px solid var(--paper); vertical-align: top; }
+.inv th { background: var(--ink); color: #fff; font-weight: 700; }
+.inv td:first-child { font-weight: 600; width: 34%; }
+.inv tr.grp-row td { background: var(--paper); font-weight: 800; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-logo" viewBox="0 0 64 64"><circle cx="24" cy="32" r="20" fill="#f2b705"/><circle cx="24" cy="32" r="13" fill="none" stroke="#1b1f3b" stroke-opacity=".25" stroke-width="1.5"/><circle cx="24" cy="32" r="6" fill="#1b1f3b"/><path d="M36 22 L50 10 L54 14 L42 26" fill="#0b9396"/><rect x="51.5" y="11.5" width="6" height="6" rx="1" fill="#0b9396"/><path d="M36 46 A16 16 0 0 1 40 32" fill="none" stroke="#0b9396" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 9.5c3.5-1 7-.6 10 1M7.6 12.6c2.8-.8 5.6-.4 8 .9M8.2 15.5c2.2-.6 4.3-.3 6.2.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-yt" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8L10 9.2Z" fill="currentColor"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -378,6 +473,7 @@ button { cursor: pointer; }
       <label class="search"><svg><use href="#i-search"/></svg><input placeholder="Search songs" aria-label="Search songs or artists"></label>
       <button class="chip-btn" aria-expanded="false"><svg><use href="#i-filter"/></svg>Filters <span class="count-badge num">1</span></button>
     </div>
+    <div class="notice"><svg><use href="#i-alert"/></svg><span class="num">2 songs need review</span><button class="link-btn">Re-verify all</button></div>
     <div class="progress">
       <div class="progress-t num"><b>2</b> of 8 decided</div>
       <button class="btn-primary"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button>
@@ -472,21 +568,25 @@ button { cursor: pointer; }
       <div class="side-sec">Your playlists</div>
       <a class="pl" href="#">Late night drive</a>
       <a class="pl" href="#">Focus, no vocals</a>
+      <div class="side-acct">
+        <div class="acct dark"><div class="avatar">A</div><div><b>Alex Rivera</b><span>Spotify</span></div><button class="link-btn light">Sign out</button></div>
+        <button class="yt-connect"><svg><use href="#i-yt"/></svg>Connect YouTube</button>
+        <button class="yt-connect ghost"><svg><use href="#i-refresh"/></svg>New session</button>
+      </div>
     </nav>
     <section class="main">
       <div class="main-head">
         <div><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div>
         <div style="display:flex;gap:8px;align-items:center"><button class="btn-primary">Refine with feedback</button><button class="opt-btn" aria-label="Library options" aria-expanded="true"><svg><use href="#i-more"/></svg></button>
-          <div class="pop" role="menu"><button role="menuitem"><svg><use href="#i-yt"/></svg>Import from YouTube</button><button role="menuitem"><svg><use href="#i-upload"/></svg>Export library</button><hr><button role="menuitem" class="danger"><svg><use href="#i-trash"/></svg>Delete all songs</button></div></div>
+          <div class="pop" role="menu"><button role="menuitem"><svg><use href="#i-yt"/></svg>Import from YouTube</button><button role="menuitem"><svg><use href="#i-refresh"/></svg>Start new session</button><hr><button role="menuitem" class="danger"><svg><use href="#i-trash"/></svg>Delete all songs</button></div></div>
       </div>
       <div class="desk-tools">
-        <label class="search"><svg><use href="#i-search"/></svg><input placeholder="Search" aria-label="Search songs or artists"></label>
-        <button class="filter on">All rounds</button>
-        <button class="filter">Pending <span class="num">4</span></button>
-        <button class="filter">Kept <span class="num">1</span></button>
-        <button class="filter">Skipped <span class="num">1</span></button>
+        <label class="search"><svg><use href="#i-search"/></svg><input placeholder="Search title, artist, album" aria-label="Search songs"></label>
+        <button class="filter on">Round 2 <svg width="12" height="12"><use href="#i-sort"/></svg></button>
+        <button class="filter">Decision: all <svg width="12" height="12"><use href="#i-sort"/></svg></button>
         <button class="filter">Needs review <span class="num">2</span></button>
       </div>
+      <div class="notice" style="margin:0 28px 10px"><svg><use href="#i-alert"/></svg><span class="num">2 songs need review</span><button class="link-btn">Re-verify all</button></div>
       <div class="table">
         <div class="thead"><span></span><button>Song <svg><use href="#i-sort"/></svg></button><span>Why it's here</span><button>Status <svg><use href="#i-sort"/></svg></button><span>Decision</span><span></span></div>
         <div class="trow"><button class="cover c1 cover-play" aria-label="Play preview of Lovely Day"><span class="pp"><svg><use href="#i-play"/></svg></span></button><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div><div class="why">Unhurried optimism; the bass sets the morning pace.</div><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="mini keep on">Keep</button><button class="mini skip">Skip</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
@@ -514,7 +614,7 @@ button { cursor: pointer; }
 
 <header class="doc" style="margin-top:56px;max-width:1280px;width:100%">
   <h1 style="font-size:1.5rem">Playlists y biblioteca</h1>
-  <p>Cómo se ven, en esta misma dirección, las playlists guardadas, crear una playlist, importar una de YouTube, abrir una playlist y borrar toda la biblioteca. En el móvil, el botón de menú de la cabecera abre las opciones de la biblioteca: Playlists, importar de YouTube, exportar y "Delete all songs". En escritorio están en el botón de tres puntos junto a "Refine with feedback". "Delete all" siempre pide confirmación y se puede deshacer durante 10 minutos, como hoy.</p>
+  <p>Cómo se ven, en esta misma dirección, las playlists guardadas, crear una playlist, importar una de YouTube, abrir una playlist y borrar toda la biblioteca. En el móvil, el botón de menú de la cabecera abre las opciones de la biblioteca: cuentas de Spotify y YouTube, Playlists, importar de YouTube, nueva sesión, guía y "Delete all songs". En escritorio están en el botón de tres puntos junto a "Refine with feedback". "Delete all" siempre pide confirmación y se puede deshacer durante 10 minutos, como hoy.</p>
 </header>
 <section>
   <p class="board-label">Mis playlists, 390 px</p>
@@ -592,17 +692,20 @@ button { cursor: pointer; }
 </section>
 
 <section>
-  <p class="board-label">Opciones de la biblioteca, 390 px</p>
+  <p class="board-label">Menú: cuentas y biblioteca, 390 px</p>
   <div class="phone">
     <div class="bar"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div><div class="round"><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div></div><div class="progress"><div class="progress-t num"><b>2</b> of 8 decided</div><button class="btn-primary"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button></div><ul class="list"><li class="ticket"><div class="t-body"><div class="cover c1"></div><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c2"></div><div class="t-text"><div class="t-title">Águas de Março</div><div class="t-artist">Elis Regina, Tom Jobim</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c4"></div><div class="t-text"><div class="t-title">Feel Like Makin' Love</div><div class="t-artist">Roberta Flack</div></div></div><div class="t-stub"></div></li></ul>
     <div class="scrim"></div>
-    <div class="sheet">
+    <div class="sheet" style="top:120px;overflow:hidden">
       <div class="grab"></div>
       <h2>Library</h2>
       <p class="sub num">8 songs in round 2, 31 songs in total</p>
+      <div class="acct"><div class="avatar">A</div><div><b>Signed in to Spotify</b><span>Alex Rivera</span></div><button class="link-btn">Sign out</button></div>
+      <div class="acct"><div class="avatar yt"><svg><use href="#i-yt"/></svg></div><div><b>YouTube</b><span>Not connected</span></div><button class="mini wide yt-btn">Connect YouTube</button></div>
       <button class="menu-item"><svg><use href="#i-list"/></svg><span>Playlists<small>Open the 3 playlists you saved</small></span></button>
       <button class="menu-item"><svg><use href="#i-yt"/></svg><span>Import from YouTube<small>Bring in one of your YouTube playlists</small></span></button>
-      <button class="menu-item"><svg><use href="#i-upload"/></svg><span>Export library<small>Download all songs and decisions</small></span></button>
+      <button class="menu-item"><svg><use href="#i-refresh"/></svg><span>Start new session<small>Clears the chat and the library. Playlists stay.</small></span></button>
+      <button class="menu-item"><svg><use href="#i-book"/></svg><span>Guide<small>How Fonea works, step by step</small></span></button>
       <button class="menu-item danger"><svg><use href="#i-trash"/></svg><span>Delete all songs<small style="color:var(--magenta)">Empties the library. Playlists stay.</small></span></button>
     </div>
   </div>
@@ -644,7 +747,8 @@ button { cursor: pointer; }
       </div>
       <div class="pl-detail">
         <div class="pl-detail-head"><div class="mosaic"><i class="c1"></i><i class="c2"></i><i class="c6"></i><i class="c7"></i></div><div><div class="round-k" style="color:var(--ink-2)">Playlist</div><h1>Sunday morning</h1><div class="pl-meta num">Soul and bossa for a slow morning. 12 songs, private, on Spotify.</div></div></div>
-        <div class="pl-actions"><button class="yellow"><svg><use href="#i-upload"/></svg>Update on Spotify</button><button><svg><use href="#i-yt"/></svg>Export to YouTube</button><button class="opt-btn" style="flex:none" aria-label="Playlist options"><svg><use href="#i-more"/></svg></button></div>
+        <div class="pl-actions"><button class="yellow"><svg><use href="#i-upload"/></svg>Update on Spotify</button><button><svg><use href="#i-yt"/></svg>Export to YouTube</button><button class="opt-btn" style="flex:none" aria-label="Playlist options" aria-expanded="true"><svg><use href="#i-more"/></svg></button></div>
+        <div class="pop" role="menu" style="right:auto;left:560px;top:250px"><button role="menuitem"><svg><use href="#i-spotify"/></svg>Open in Spotify</button><button role="menuitem"><svg><use href="#i-yt"/></svg>Open on YouTube</button><hr><button role="menuitem" class="danger"><svg><use href="#i-trash"/></svg>Delete playlist</button></div>
         <div class="table" style="padding:16px 0 0">
           <div class="trow"><button class="cover c1 cover-play" aria-label="Play preview of Lovely Day"><span class="pp"><svg><use href="#i-play"/></svg></span></button><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div><div class="why">Unhurried optimism; the bass sets the pace.</div><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="mini wide">Remove</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
           <div class="trow"><button class="cover c2 cover-play playing" aria-label="Pause preview of Águas de Março"><span class="pp"><svg><use href="#i-pause"/></svg></span></button><div class="t-text"><div class="t-title">Águas de Março</div><div class="t-artist">Elis Regina, Tom Jobim</div></div><div class="why">Sounds like a conversation over breakfast.</div><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="mini wide">Remove</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
@@ -654,6 +758,240 @@ button { cursor: pointer; }
       </div>
     </section>
   </div>
+</section>
+
+<header class="doc" style="margin-top:56px;max-width:1280px;width:100%">
+  <h1 style="font-size:1.5rem">Resto de funciones actuales</h1>
+  <p>Todo lo que Fonea hace hoy y no salía en las pantallas anteriores. Al final hay una tabla que relaciona cada botón actual con su sitio en este diseño.</p>
+</header>
+
+<section>
+  <p class="board-label">Filtros abiertos, 390 px</p>
+  <div class="phone">
+    <div class="bar"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div><div class="round"><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div></div><div class="progress"><div class="progress-t num"><b>2</b> of 8 decided</div><button class="btn-primary"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button></div><ul class="list"><li class="ticket"><div class="t-body"><div class="cover c1"></div><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c2"></div><div class="t-text"><div class="t-title">Águas de Março</div><div class="t-artist">Elis Regina, Tom Jobim</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c4"></div><div class="t-text"><div class="t-title">Feel Like Makin' Love</div><div class="t-artist">Roberta Flack</div></div></div><div class="t-stub"></div></li></ul>
+    
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h2>Filters</h2>
+      <p class="sub num">Round 2: 2 of 8 reviewed (25%)</p>
+      <div class="meter"><i></i></div>
+      <p class="grp">Round</p>
+      <div class="chips"><button class="chip">All rounds</button><button class="chip on">Round 2 (latest)</button><button class="chip">Round 1</button></div>
+      <p class="grp">Decision</p>
+      <div class="chips"><button class="chip on">All</button><button class="chip">Keep</button><button class="chip">Skip</button><button class="chip">Pending</button></div>
+      <p class="grp">Verification</p>
+      <div class="chips"><button class="chip on">All</button><button class="chip">Verified</button><button class="chip">Not verified or failed</button></div>
+      <button class="btn-full ink">Show 8 songs</button>
+      <button class="btn-full line">Clear filters</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Detalle de canción (desde "⋮"), 390 px</p>
+  <div class="phone">
+    <div class="bar"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div><div class="round"><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div></div><div class="progress"><div class="progress-t num"><b>2</b> of 8 decided</div><button class="btn-primary"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button></div><ul class="list"><li class="ticket"><div class="t-body"><div class="cover c1"></div><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c2"></div><div class="t-text"><div class="t-title">Águas de Março</div><div class="t-artist">Elis Regina, Tom Jobim</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c4"></div><div class="t-text"><div class="t-title">Feel Like Makin' Love</div><div class="t-artist">Roberta Flack</div></div></div><div class="t-stub"></div></li></ul>
+    
+    <div class="scrim"></div>
+    <div class="sheet" style="top:60px">
+      <div class="grab"></div>
+      <div class="detail-top"><button class="cover c1 cover-play" aria-label="Play preview of Lovely Day"><span class="pp"><svg><use href="#i-play"/></svg></span></button><div><h2>Lovely Day</h2><span class="status ok"><svg><use href="#i-check"/></svg>Verified on Spotify</span></div></div>
+      <div class="edit-grid">
+        <label class="field"><span>Title</span><input value="Lovely Day"></label>
+        <label class="field"><span>Artist</span><input value="Bill Withers"></label>
+        <label class="field"><span>Album</span><input value="Menagerie"></label>
+        <label class="field"><span>Year</span><input value="1977"></label>
+      </div>
+      <div class="gpt-note"><b>Why it's here</b>Unhurried optimism; the bass sets the morning pace.</div>
+      <p class="grp">Listen on</p>
+      <div class="listen"><button>Spotify</button><button>Apple Music</button><button>YouTube</button><button>Tidal</button></div>
+      <div class="row-acts"><button class="mini wide">MusicBrainz</button><button class="mini wide"><svg><use href="#i-plus"/></svg>Add to playlist</button><span class="in-pl">In 2 playlists</span></div>
+      <label class="field" style="margin:0"><span>Your note for the next round</span></label>
+      <textarea class="fb" aria-label="Your note for the next round">More like this, but with Brazilian artists.</textarea>
+      <button class="danger-link"><svg><use href="#i-trash"/></svg>Delete song</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Canción que falló: arreglar a mano, 390 px</p>
+  <div class="phone">
+    <div class="bar"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div><div class="round"><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div></div><div class="progress"><div class="progress-t num"><b>2</b> of 8 decided</div><button class="btn-primary"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button></div><ul class="list"><li class="ticket"><div class="t-body"><div class="cover c1"></div><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c2"></div><div class="t-text"><div class="t-title">Águas de Março</div><div class="t-artist">Elis Regina, Tom Jobim</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c4"></div><div class="t-text"><div class="t-title">Feel Like Makin' Love</div><div class="t-artist">Roberta Flack</div></div></div><div class="t-stub"></div></li></ul>
+    
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="detail-top"><div class="cover c8"></div><div><h2>Summer Madness</h2><span class="status fail"><svg><use href="#i-x"/></svg>Not found on Spotify</span></div></div>
+      <p class="sub">Fix the title or artist and try again, or mark it as resolved if you found it yourself.</p>
+      <div class="edit-grid">
+        <label class="field full"><span>Title</span><input value="Summer Madness"></label>
+        <label class="field full"><span>Artist</span><input value="Kool &amp; The Gang"></label>
+      </div>
+      <button class="btn-full ink"><svg><use href="#i-refresh"/></svg>Re-verify</button>
+      <button class="btn-full line"><svg><use href="#i-check"/></svg>Mark as resolved</button>
+      <button class="danger-link" style="margin-top:8px"><svg><use href="#i-trash"/></svg>Delete song</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Añadir a playlist, 390 px</p>
+  <div class="phone">
+    <div class="bar"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div><div class="round"><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div></div><div class="progress"><div class="progress-t num"><b>2</b> of 8 decided</div><button class="btn-primary"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button></div><ul class="list"><li class="ticket"><div class="t-body"><div class="cover c1"></div><div class="t-text"><div class="t-title">Lovely Day</div><div class="t-artist">Bill Withers</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c2"></div><div class="t-text"><div class="t-title">Águas de Março</div><div class="t-artist">Elis Regina, Tom Jobim</div></div></div><div class="t-stub"></div></li><li class="ticket"><div class="t-body"><div class="cover c4"></div><div class="t-text"><div class="t-title">Feel Like Makin' Love</div><div class="t-artist">Roberta Flack</div></div></div><div class="t-stub"></div></li></ul>
+    
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h2>Add "Lovely Day" to</h2>
+      <p class="sub">Tap to add or remove. Changes save right away.</p>
+      <div class="picks">
+        <div class="pick"><div class="mosaic" style="width:36px;height:36px"><i class="c1"></i><i class="c2"></i><i class="c6"></i><i class="c7"></i></div><div><b>Sunday morning</b><span class="num">12 songs</span></div><span class="check"><svg><use href="#i-check"/></svg></span></div>
+        <div class="pick"><div class="mosaic" style="width:36px;height:36px"><i class="c4"></i><i class="c3"></i><i class="c8"></i><i class="c4"></i></div><div><b>Late night drive</b><span class="num">24 songs</span></div><span class="check off"></span></div>
+        <div class="pick"><div class="mosaic" style="width:36px;height:36px"><i class="c6"></i><i class="c5"></i><i class="c2"></i><i class="c3"></i></div><div><b>Focus, no vocals</b><span class="num">9 songs</span></div><span class="check"><svg><use href="#i-check"/></svg></span></div>
+      </div>
+      <button class="btn-full line"><svg><use href="#i-plus"/></svg>New playlist</button>
+      <button class="btn-full ink">Done</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Exportar a Spotify, 390 px</p>
+  <div class="phone">
+    <div class="pl-head"><div class="row1"><button class="icon-btn" aria-label="Back to playlists"><svg><use href="#i-back"/></svg></button><button class="icon-btn" aria-label="Playlist options"><svg><use href="#i-more"/></svg></button></div><h1>Sunday morning</h1><div class="round-k" style="margin:4px 8px 0">12 songs, private</div></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h2>Export to Spotify</h2>
+      <p class="sub">Creates "Sunday morning" in your Spotify account, or updates it if it's already there.</p>
+      <div class="stat"><div><b class="num">12</b>songs</div><div><b class="num">10</b>found directly</div><div><b class="num">2</b>to search</div></div>
+      <div class="seg2" role="group" aria-label="Visibility"><button class="on">Private</button><button>Public</button></div>
+      <button class="btn-full ink" style="background:#1db954;color:#0b2a17"><svg><use href="#i-spotify"/></svg>Export to Spotify</button>
+      <button class="btn-full line">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Exportar a YouTube, 390 px</p>
+  <div class="phone">
+    <div class="pl-head"><div class="row1"><button class="icon-btn" aria-label="Back to playlists"><svg><use href="#i-back"/></svg></button><button class="icon-btn" aria-label="Playlist options"><svg><use href="#i-more"/></svg></button></div><h1>Sunday morning</h1><div class="round-k" style="margin:4px 8px 0">12 songs, private</div></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h2>Export to YouTube</h2>
+      <p class="sub">This playlist is already on YouTube. What should happen?</p>
+      <div class="radio-card on"><svg><use href="#i-radio"/></svg><div><b>Add new songs</b><span>Keeps what's there and adds the 3 songs that are missing.</span></div></div>
+      <div class="radio-card"><svg><use href="#i-radio-off"/></svg><div><b>Replace playlist</b><span>Makes the YouTube playlist match Fonea exactly.</span></div></div>
+      <div class="radio-card"><svg><use href="#i-radio-off"/></svg><div><b>Create a new playlist</b><span>Leaves the old one untouched.</span></div></div>
+      <button class="btn-full danger" style="background:var(--magenta)"><svg><use href="#i-yt"/></svg>Add 3 songs on YouTube</button>
+      <button class="btn-full line">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Resultado de exportar o importar, 390 px</p>
+  <div class="phone">
+    <div class="pl-head"><div class="row1"><button class="icon-btn" aria-label="Back to playlists"><svg><use href="#i-back"/></svg></button><button class="icon-btn" aria-label="Playlist options"><svg><use href="#i-more"/></svg></button></div><h1>Sunday morning</h1><div class="round-k" style="margin:4px 8px 0">12 songs, private</div></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h2>Exported to YouTube</h2>
+      <p class="sub">11 of 12 songs are in your YouTube playlist.</p>
+      <div class="stat"><div><b class="num">92%</b>success</div><div><b class="num">11</b>added</div><div><b class="num">1</b>failed</div></div>
+      <div class="fail-row"><svg><use href="#i-x"/></svg><span><b>Summer Madness</b>, Kool &amp; The Gang: no match found</span></div>
+      <button class="btn-full ink" style="margin-top:14px"><svg><use href="#i-link"/></svg>Open on YouTube</button>
+      <button class="btn-full line"><svg><use href="#i-refresh"/></svg>Retry failed</button>
+      <button class="btn-full line">Close</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Chat (móvil), 390 px</p>
+  <div class="phone chat-m">
+    <div class="chat-head"><b>Chat with Fonea</b><div style="display:flex"><button class="icon-btn" aria-label="Clear chat history"><svg><use href="#i-trash"/></svg></button><button class="icon-btn" aria-label="Close chat"><svg><use href="#i-x"/></svg></button></div></div>
+    <div class="chat-body">
+      <div class="msg me">Something warm for a slow Sunday morning. Soul, a bit of bossa, nothing too loud.</div>
+      <div class="msg ai">Here are 8 songs for round 2. I kept Lovely Day's warmth and added more Brazilian records, as you asked.</div>
+      <div class="vprog"><div class="top"><span class="num">Checking songs: 5 of 8</span><button class="cancel-v">Cancel</button></div><div class="meter"><i></i></div><small>Replacing songs that can't be found, automatically.</small></div>
+    </div>
+    <div class="chat-in"><input placeholder="Describe what to change" aria-label="Message"><button>Send</button></div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Primera vez (biblioteca vacía), 390 px</p>
+  <div class="phone">
+    <div class="bar" style="padding-bottom:14px"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div></div>
+    <div class="empty">
+      <svg class="big"><use href="#i-logo"/></svg>
+      <h2>Tell Fonea what you want to hear</h2>
+      <p>Describe a mood or a moment. Fonea suggests songs, checks they exist, and you keep the ones you like.</p>
+      <button class="btn-full ink"><svg><use href="#i-chat"/></svg>Start chatting</button>
+      <button class="btn-full line">View guide</button>
+      <div class="signin"><button class="sp"><svg><use href="#i-spotify"/></svg>Sign in</button><button class="yt"><svg><use href="#i-yt"/></svg>Connect YouTube</button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Después de "Delete all": restaurar, 390 px</p>
+  <div class="phone">
+    <div class="bar" style="padding-bottom:14px"><div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Library options"><svg><use href="#i-list"/></svg></button></div></div>
+    <div class="empty" style="padding-bottom:180px">
+      <h2>Library is empty</h2>
+      <p>Your playlists are still here.</p>
+    </div>
+    <div class="toast"><span class="num">31 songs deleted<small>Restore within 9:42</small></span><button>Restore songs</button></div>
+    <div class="dock"><button class="btn btn-line"><svg><use href="#i-chat"/></svg>Chat</button><button class="btn btn-ink"><svg><use href="#i-list"/></svg>Playlists</button></div>
+  </div>
+</section>
+
+<section style="width:100%">
+  <p class="board-label">Inventario: cada función actual y dónde está en este diseño</p>
+  <table class="inv">
+    <tr><th>Función actual en Fonea</th><th>Dónde está en la propuesta A</th></tr>
+    <tr class="grp-row"><td colspan="2">Cabecera y cuentas</td></tr>
+    <tr><td>Sign in with Spotify (foto y nombre al entrar, salir)</td><td>Móvil: menú de la cabecera. Escritorio: abajo en la barra lateral. Primera vez: botón "Sign in".</td></tr>
+    <tr><td>Connect / Disconnect YouTube</td><td>Mismo sitio que Spotify.</td></tr>
+    <tr><td>Guide (guía de inicio)</td><td>Móvil: menú. Escritorio: barra lateral. Primera vez: "View guide".</td></tr>
+    <tr><td>New Session (borra chat y biblioteca)</td><td>Móvil: menú, "Start new session". Escritorio: barra lateral y menú de tres puntos.</td></tr>
+    <tr class="grp-row"><td colspan="2">Biblioteca</td></tr>
+    <tr><td>Buscar (título, artista, álbum, productor, comentarios)</td><td>Campo de búsqueda en móvil y escritorio.</td></tr>
+    <tr><td>Filtros: ronda, Keep/Skip/Pending, verificación, % revisado</td><td>Móvil: "Filters" abre la hoja de filtros. Escritorio: botones de filtro y selector de ronda.</td></tr>
+    <tr><td>Re-verify de todas las no verificadas</td><td>Móvil y escritorio: aviso amarillo "Re-verify all" sobre la lista.</td></tr>
+    <tr><td>Keep / Skip / Pending por canción</td><td>Matriz de cada entrada; "Change" para volver atrás.</td></tr>
+    <tr><td>Escuchar adelanto</td><td>Botón de cristal sobre la portada; en el swipe, reproductor.</td></tr>
+    <tr><td>Editar título, artista, álbum, año</td><td>Detalle de canción.</td></tr>
+    <tr><td>Escuchar en Spotify, Apple Music, YouTube, Tidal; MusicBrainz</td><td>Detalle de canción.</td></tr>
+    <tr><td>Comentario de la IA (motivo)</td><td>Línea en cada fila, tarjeta de swipe y detalle.</td></tr>
+    <tr><td>Nota para la siguiente ronda (userFeedback)</td><td>Detalle de canción y tarjeta de swipe.</td></tr>
+    <tr><td>Add to Playlist / "en N playlists"</td><td>Detalle de canción y hoja "Añadir a playlist".</td></tr>
+    <tr><td>Re-verify y Mark as Resolved (canción fallida)</td><td>Fila (Re-verify) y hoja "arreglar a mano".</td></tr>
+    <tr><td>Delete (una canción)</td><td>Detalle de canción, dentro del menú "⋮": nunca en la fila.</td></tr>
+    <tr><td>Delete All + aviso de canciones sin playlist + guardado rápido</td><td>Menú: "Delete all songs" y su confirmación.</td></tr>
+    <tr><td>Restaurar canciones (10 minutos)</td><td>Aviso "Restore songs" tras borrar.</td></tr>
+    <tr><td>Refine with Feedback</td><td>Escritorio: botón amarillo. Móvil: resumen final del swipe (tarea 1.5) y chat.</td></tr>
+    <tr><td>Create Playlist (con kept, eligiendo o vacía)</td><td>"Create playlist" en la barra inferior y en Playlists.</td></tr>
+    <tr class="grp-row"><td colspan="2">Playlists</td></tr>
+    <tr><td>Lista de playlists con estado Spotify / YouTube</td><td>"Mis playlists" (móvil) y página Playlists (escritorio).</td></tr>
+    <tr><td>Abrir playlist, quitar canciones</td><td>"Abrir una playlist".</td></tr>
+    <tr><td>Push / Export to Spotify, Open in Spotify</td><td>"Update on Spotify" en la playlist y hoja "Exportar a Spotify".</td></tr>
+    <tr><td>Export to YouTube (añadir nuevas / reemplazar / nueva)</td><td>Hoja "Exportar a YouTube".</td></tr>
+    <tr><td>Resultado de exportación, Retry Failed</td><td>Hoja "Resultado".</td></tr>
+    <tr><td>Import from YouTube (elegir, refrescar, añadir a Fonea)</td><td>Hoja "Importar de YouTube"; el resultado usa la misma hoja "Resultado".</td></tr>
+    <tr><td>Borrar playlist</td><td>Menú "⋮" de la playlist.</td></tr>
+    <tr class="grp-row"><td colspan="2">Chat</td></tr>
+    <tr><td>Abrir/cerrar chat, enviar, borrar historial</td><td>Botón "Chat" en la barra inferior; pantalla de chat.</td></tr>
+    <tr><td>Progreso de verificación, cancelar, acciones de recuperación</td><td>Pantalla de chat.</td></tr>
+    <tr class="grp-row"><td colspan="2">Otros</td></tr>
+    <tr><td>Pantalla vacía (Start chatting / View guide)</td><td>"Primera vez".</td></tr>
+    <tr><td>Aviso de cookies y política de privacidad</td><td>Se mantienen como hoy (aviso al entrar y enlace en el menú); no se redibujan aquí.</td></tr>
+    <tr><td>Solicitud de acceso beta a Spotify</td><td>Desactivada hoy; si vuelve, se abre desde "Sign in".</td></tr>
+  </table>
 </section>
 </main>
 </body>
