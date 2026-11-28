@@ -219,7 +219,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 - Bottom sheets for actions
 - Larger touch targets everywhere (min 44x44px)
 - Thumb-zone optimization
-- Swipe gestures (swipe to skip?)
+- Swipe gestures (Keep/Skip swipe is specified in 1.5)
 - Pull-to-refresh where appropriate
 
 **Decision Point:** Unified responsive vs mobile-specific components?
@@ -280,6 +280,25 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 **Impact:** MEDIUM - Power users love it
 
 ---
+
+## 1.5 Swipe to Keep/Skip (Mobile)
+**Why:** Deciding song by song should feel as quick as Tinder or Bumble  
+**Requested:** 2026-11-28
+
+**Behavior (mobile version only):**
+- A pop-up opens on top of the song list, showing one song card at a time
+- Swipe each song to decide: Keep or Skip
+- When there are no songs left to swipe, the pop-up gives way to the regular library list
+
+**Proposed details (to confirm before building):**
+- Right = Keep, left = Skip
+- Keep/Skip buttons under the card, for accessibility
+- Which songs enter the deck (pending only?) and how failed/unverified songs are handled
+- Closing mid-way keeps the decisions already made
+- Undo the last swipe
+- Listening to a preview from the card
+
+**Technical note:** `framer-motion` is already a dependency and supports drag gestures
 
 # 🟨 PHASE 2 — QUALITY & POLISH (Week 4+)
 
@@ -775,6 +794,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 8. **Toolbar Redesign** → 1-2 days
 9. **Card/Table View Toggle** → 1-2 days
 10. **Keyboard Shortcuts** → 4-6 hours
+- **Swipe to Keep/Skip on mobile** (1.5) → not estimated yet
 
 **Total:** 1 week full-time
 
