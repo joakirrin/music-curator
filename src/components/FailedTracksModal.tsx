@@ -1,6 +1,6 @@
 // src/components/FailedTracksModal.tsx
 // ✅ PHASE 2.2 - CHUNK 2: Failed Tracks Modal
-// Shows all failed verifications grouped by round with option to copy replacement prompt
+// Shows all failed verifications grouped by round
 
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Song } from "../types/song";
@@ -9,14 +9,12 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   songs: Song[];
-  onGetReplacements: () => void;
 };
 
 export default function FailedTracksModal({
   open,
   onOpenChange,
   songs,
-  onGetReplacements,
 }: Props) {
   // Filter to get only failed tracks
   const failedTracks = songs.filter(s => s.verificationStatus === 'failed');
@@ -51,7 +49,7 @@ export default function FailedTracksModal({
               </span>
             </Dialog.Title>
             <Dialog.Description className="text-sm text-gray-400">
-              These tracks couldn't be verified on Spotify. You can get replacement suggestions from ChatGPT.
+              These tracks couldn't be verified on Spotify.
             </Dialog.Description>
           </div>
 
@@ -130,33 +128,11 @@ export default function FailedTracksModal({
                   );
                 })}
               </div>
-
-              {/* Info Box */}
-              <div className="p-4 bg-orange-950/30 border border-orange-900/50 rounded-lg mb-6">
-                <div className="text-sm text-orange-300">
-                  <div className="font-medium mb-1">💡 What to do next?</div>
-                  <div className="text-orange-400/80 text-xs">
-                    Copy the replacement prompt below and paste it into ChatGPT. 
-                    It will suggest alternative tracks that exist on Spotify.
-                  </div>
-                </div>
-              </div>
             </>
           )}
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-2 pt-4 border-t border-gray-700">
-            {failedTracks.length > 0 && (
-              <button
-                onClick={() => {
-                  onGetReplacements();
-                  onOpenChange(false);
-                }}
-                className="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-medium hover:bg-orange-700 transition-colors"
-              >
-                📋 Copy Replacement Prompt
-              </button>
-            )}
             <Dialog.Close asChild>
               <button
                 className="px-4 py-2 rounded-xl border border-gray-600 text-sm text-gray-300 hover:bg-gray-700 transition-colors"

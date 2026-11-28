@@ -722,50 +722,6 @@ const handleExportFeedback = useCallback(() => {
     }
   }, [songs, isChatOpen, toggleChat]);
 
-const handleGetReplacements = useCallback(() => {
-    const failedSongs = songs.filter((s) => s.verificationStatus === "failed");
-    
-    if (failedSongs.length === 0) {
-      alert("⚠️ No failed tracks to get replacements for.");
-      return;
-    }
-    
-    const lines: string[] = [];
-    lines.push("These tracks failed verification:");
-    lines.push("");
-    failedSongs.forEach((s) => {
-      lines.push(`- "${s.title}" by ${s.artist}`);
-      if (s.verificationError) lines.push(`  (Error: ${s.verificationError})`);
-    });
-    lines.push("");
-    lines.push("Can you suggest alternative tracks that are similar but more mainstream/verified?");
-    
-    const text = lines.join("\n");
-    navigator.clipboard.writeText(text);
-    alert(`📋 Replacement prompt for ${failedSongs.length} failed track(s) copied! Paste it into ChatGPT.`);
-  }, [songs]);
-
-const handleCopyReplacementPrompt = useCallback(() => {
-    // Filter failed songs from the current songs list
-    const failedSongs = songs.filter((s) => s.verificationStatus === "failed");
-    
-    if (failedSongs.length === 0) {
-      alert("⚠️ No failed tracks to copy.");
-      return;
-    }
-
-    const lines: string[] = [];
-    lines.push("These tracks failed verification:");
-    failedSongs.forEach((s) => lines.push(`- "${s.title}" by ${s.artist}`));
-    lines.push("");
-    lines.push("Can you suggest alternative tracks that would be similar and are more mainstream/verified?");
-
-    const text = lines.join("\n");
-    navigator.clipboard.writeText(text);
-    alert("📋 Replacement prompt copied! Paste it into ChatGPT.");
-  }, [songs]);
-
-
   // --- Playlist logic ---
   const handleAddToPlaylist = useCallback(
     (playlistId: string, songId: string) => {
@@ -869,7 +825,6 @@ const handleCopyReplacementPrompt = useCallback(() => {
               playlists={playlists}
               onClear={onClear}
               onExportFeedback={handleExportFeedback}
-              onGetReplacements={handleGetReplacements}
               onOpenPlaylistsDrawer={() => setIsPlaylistsDrawerOpen(true)}
               onOpenCreatePlaylist={() => setIsCreatePlaylistModalOpen(true)}
               onOpenImportYouTube={() => setIsImportYouTubeModalOpen(true)} // 🆕 CHUNK 7
@@ -967,7 +922,6 @@ const handleCopyReplacementPrompt = useCallback(() => {
           open={isFailedTracksModalOpen}
           onOpenChange={setIsFailedTracksModalOpen}
           songs={songs}
-          onGetReplacements={handleCopyReplacementPrompt}
         />
 
         <CreatePlaylistModal
