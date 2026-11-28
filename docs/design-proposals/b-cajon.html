@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta B: Cajón de discos (Fonea)</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "Kalam"; src: url("fonts/kalam-400-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Kalam"; src: url("fonts/kalam-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --crate: #0f3b2c;        /* bottle-green crate wood paint */
+  --crate-2: #1d5a43;
+  --crate-ink: #cfe3d7;    /* text on crate, tinted from green */
+  --floor: #e9efe9;        /* shop floor */
+  --sleeve: #ffffff;
+  --ink: #10241b;
+  --ink-2: #3f5a4c;
+  --rule: #cbd8ce;
+  --fluoro: #f3ef3d;       /* shelf-talker card */
+  --fluoro-ink: #2b2a00;
+  --keep: #14803c;
+  --skip: #c2410c;         /* price-sticker orange */
+  --warn: #8a5a00;
+  --focus: #1f6feb;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+::selection { background: var(--fluoro); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+body { margin: 0; background: #dfe6e0; padding: 40px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.hand { font-family: "Kalam", cursive; }
+
+.doc { max-width: 1280px; margin: 0 auto 32px; }
+.doc h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; }
+.doc p { max-width: 70ch; line-height: 1.5; color: var(--ink-2); margin: 0 0 8px; }
+.doc .synthetic { font-size: .875rem; }
+.boards { display: flex; flex-wrap: wrap; gap: 40px; max-width: 1280px; margin: 0 auto; }
+.board-label { font-size: .875rem; font-weight: 600; color: var(--ink-2); margin: 0 0 10px; }
+
+.phone { width: 390px; height: 844px; background: var(--floor); border-radius: 28px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 20px 40px -20px rgba(16,36,27,.5); }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 10px; color: inherit; }
+.icon-btn svg { width: 22px; height: 22px; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1875rem; letter-spacing: -0.02em; }
+.logo svg { width: 28px; height: 28px; }
+
+.bar { background: var(--crate); color: #fff; padding: 12px 16px 16px; }
+.bar-top { display: flex; align-items: center; justify-content: space-between; }
+.round-k { font-size: .8125rem; color: var(--crate-ink); margin-top: 8px; }
+.round-t { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; margin-top: 2px; }
+.round-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+.round-meta .progress-t { color: var(--crate-ink); font-size: .9375rem; }
+.round-meta .progress-t b { color: #fff; }
+.btn-fluoro { height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--fluoro); color: var(--fluoro-ink); font-weight: 800; font-size: .9375rem; display: inline-flex; align-items: center; gap: 8px; }
+.btn-fluoro svg { width: 18px; height: 18px; }
+
+.tools { display: flex; gap: 8px; padding: 12px 12px 4px; }
+.search { flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; background: var(--sleeve); border: 1.5px solid var(--rule); border-radius: 22px; }
+.search svg { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
+.search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 1rem; }
+.search input::placeholder { color: #5d7568; }
+.search:focus-within { border-color: var(--focus); }
+.chip-btn { height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--rule); border-radius: 22px; background: var(--sleeve); font-weight: 700; font-size: .9375rem; }
+.chip-btn svg { width: 18px; height: 18px; }
+.count-badge { min-width: 20px; height: 20px; border-radius: 10px; background: var(--crate); color: #fff; font-size: .75rem; display: grid; place-items: center; padding: 0 6px; }
+
+/* rows: records in the bin, each with its shelf-talker line */
+.list { list-style: none; margin: 0; padding: 4px 0 96px; flex: 1; overflow: hidden; }
+.row { display: grid; grid-template-columns: 52px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--rule); background: var(--sleeve); }
+.cover { width: 52px; height: 52px; border-radius: 3px; position: relative; overflow: visible; box-shadow: 0 1px 2px rgba(16,36,27,.25); }
+.vbadge { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--keep); color: #fff; display: grid; place-items: center; border: 2px solid var(--sleeve); }
+.vbadge svg { width: 12px; height: 12px; }
+.r-title { font-weight: 700; font-size: 1rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-artist { font-size: .875rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.talker { display: inline-block; max-width: 100%; margin-top: 3px; background: var(--fluoro); color: var(--fluoro-ink); font-family: "Kalam", cursive; font-size: .875rem; line-height: 1.35; padding: 0 6px; border-radius: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 700; margin-top: 3px; }
+.status svg { width: 14px; height: 14px; }
+.status.warn { color: var(--warn); }
+.status.fail { color: var(--skip); }
+.status.ok { color: var(--keep); }
+.acts { display: flex; gap: 4px; align-items: center; }
+.row .more { width: 28px; }
+.act { width: 48px; height: 44px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--sleeve); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .6875rem; font-weight: 700; gap: 1px; }
+.act svg { width: 18px; height: 18px; }
+.act.keep { color: var(--keep); }
+.act.skip { color: var(--skip); }
+.act.wide { width: auto; padding: 0 12px; flex-direction: row; font-size: .8125rem; gap: 6px; color: var(--ink); }
+.dot { height: 32px; padding: 0 12px; border-radius: 16px; font-weight: 800; font-size: .8125rem; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+.dot svg { width: 14px; height: 14px; }
+.dot.keep { background: var(--keep); }
+.dot.skip { background: var(--skip); }
+.row.skipped .r-title, .row.skipped .r-artist { color: #566a5f; }
+.row.skipped .cover { filter: grayscale(.9); opacity: .6; }
+.more { width: 32px; height: 44px; border: 0; background: transparent; color: var(--ink-2); display: grid; place-items: center; border-radius: 8px; }
+.more svg { width: 18px; height: 18px; }
+
+.dock { position: absolute; left: 0; right: 0; bottom: 0; background: var(--crate); padding: 10px 12px 22px; display: flex; gap: 10px; }
+.dock .btn { flex: 1; height: 48px; border-radius: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; border: 0; }
+.dock .btn svg { width: 20px; height: 20px; }
+.btn-ghost { background: var(--crate-2); color: #fff; }
+.btn-white { background: #fff; color: var(--crate); }
+
+/* swipe: flipping through the crate */
+.deck { background: var(--crate); color: #fff; }
+.deck-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 0; }
+.deck-count { font-weight: 800; }
+.deck-count span { color: var(--crate-ink); font-weight: 500; }
+.bin { position: relative; margin: 10px 18px 0; }
+.edge { position: absolute; left: 0; right: 0; height: 40px; border-radius: 6px 6px 0 0; }
+.edge.e3 { top: 0; background: #c9b8e8; transform: scale(.9); }
+.edge.e2 { top: 14px; background: #f2a37a; transform: scale(.95); }
+.record { position: relative; margin-top: 28px; background: var(--sleeve); color: var(--ink); border-radius: 6px; overflow: visible; box-shadow: 0 -2px 0 rgba(0,0,0,.05), 0 24px 36px -18px rgba(0,0,0,.6); }
+.record .art { height: 230px; border-radius: 6px 6px 0 0; position: relative; overflow: hidden; }
+.shelf-talker { position: relative; margin: 4px 10px 0 34px; background: var(--fluoro); color: var(--fluoro-ink); padding: 10px 12px 12px; transform: rotate(-3deg); box-shadow: 0 8px 16px -8px rgba(0,0,0,.45); border-radius: 2px; }
+.shelf-talker .k { font-family: "Bricolage Grotesque"; font-size: .75rem; font-weight: 700; }
+.shelf-talker p { font-family: "Kalam", cursive; font-size: 1rem; line-height: 1.3; margin: 2px 0 0; }
+.rec-body { padding: 14px 16px 4px; }
+.rec-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.05; }
+.rec-artist { font-size: .9375rem; color: var(--ink-2); margin-top: 4px; }
+.player { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; }
+.saved { font-size: .75rem; color: var(--crate-ink); text-align: center; margin-top: 2px; }
+.alt { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px 6px; font-size: .8125rem; font-weight: 700; color: var(--ink); text-underline-offset: 2px; }
+.play { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--crate); color: #fff; display: grid; place-items: center; flex: none; }
+.play svg { width: 20px; height: 20px; }
+.track { flex: 1; height: 6px; background: var(--rule); border-radius: 3px; position: relative; }
+.track i { position: absolute; inset: 0 60% 0 0; background: var(--keep); border-radius: 3px; }
+.time { font-size: .8125rem; color: var(--ink-2); }
+.swipe-hint { position: absolute; left: 14px; top: 14px; background: var(--keep); color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 16px; font-size: 1rem; display: flex; gap: 6px; align-items: center; }
+.swipe-hint svg { width: 16px; height: 16px; }
+.note-row { padding: 16px 18px 0; }
+.note { width: 100%; height: 44px; border-radius: 22px; border: 1.5px solid #3f7a62; background: transparent; color: #fff; padding: 0 16px; font-size: .9375rem; }
+.note::placeholder { color: var(--crate-ink); }
+.deck-actions { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 12px 18px 24px; align-items: center; }
+.big-btn { height: 56px; border-radius: 28px; border: 0; font-weight: 800; font-size: 1.0625rem; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; }
+.big-btn svg { width: 22px; height: 22px; }
+.big-btn.skip { background: var(--skip); }
+.big-btn.keep { background: var(--keep); }
+.later { height: 56px; padding: 0 14px; border-radius: 28px; border: 1.5px solid #3f7a62; background: transparent; color: #fff; font-weight: 700; font-size: .875rem; }
+
+/* desktop: top bar, divider tabs, list, chat */
+.desk { width: 1280px; height: 800px; background: var(--floor); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: 64px minmax(0,1fr); grid-template-columns: 1fr 340px; box-shadow: 0 20px 40px -20px rgba(16,36,27,.5); }
+.topbar { grid-column: 1 / -1; background: var(--crate); color: #fff; display: flex; align-items: center; gap: 24px; padding: 0 24px; }
+.topnav { display: flex; gap: 4px; }
+.topnav a { color: var(--crate-ink); text-decoration: none; font-weight: 700; padding: 8px 14px; border-radius: 18px; font-size: .9375rem; }
+.topnav a.on { background: var(--crate-2); color: #fff; }
+.topbar .search { margin-left: auto; max-width: 320px; height: 40px; background: #fff; border: 0; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 18px 24px 0; }
+.main-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.main-head .round-k { color: var(--ink-2); margin: 0; }
+.main-head .round-t { font-size: 1.625rem; white-space: nowrap; }
+.head-acts button { white-space: nowrap; }
+.head-acts { display: flex; gap: 8px; }
+.btn-crate { height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--crate); color: #fff; font-weight: 800; }
+.dividers { display: flex; gap: 4px; margin-top: 14px; align-items: flex-end; }
+.divider { height: 40px; padding: 0 16px; border: 0; border-radius: 10px 10px 0 0; font-weight: 800; font-size: .9375rem; background: #cfdad2; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.divider.on { background: var(--sleeve); color: var(--ink); height: 46px; }
+.divider .num { font-weight: 600; }
+.table { background: var(--sleeve); border-radius: 0 10px 0 0; flex: 1; overflow: hidden; }
+.thead, .trow { display: grid; grid-template-columns: 44px minmax(0,1.2fr) minmax(0,1.5fr) 112px 196px 32px; gap: 14px; align-items: center; padding: 0 16px; }
+.thead { height: 40px; font-size: .8125rem; font-weight: 700; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+.thead button { border: 0; background: none; padding: 0; font-weight: 700; color: inherit; display: inline-flex; gap: 4px; align-items: center; }
+.thead svg { width: 12px; height: 12px; }
+.trow { height: 56px; border-bottom: 1px solid var(--rule); }
+.trow .cover { width: 44px; height: 44px; }
+.trow .talker { font-size: .875rem; justify-self: start; }
+.seg { display: flex; gap: 6px; }
+.seg .act { flex: 1; height: 36px; flex-direction: row; font-size: .8125rem; gap: 4px; width: auto; }
+.seg .act svg { width: 14px; height: 14px; }
+.seg .act.on.keep { background: var(--keep); border-color: var(--keep); color: #fff; }
+.seg .act.on.skip { background: var(--skip); border-color: var(--skip); color: #fff; }
+.chat { grid-row: 2; grid-column: 2; min-height: 0; background: var(--sleeve); border-left: 1px solid var(--rule); display: flex; flex-direction: column; }
+.chat-head { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); font-weight: 800; }
+.chat-body { flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: .9375rem; line-height: 1.45; }
+.msg { padding: 10px 14px; border-radius: 18px; max-width: 92%; }
+.msg.me { align-self: flex-end; background: var(--crate); color: #fff; border-bottom-right-radius: 4px; }
+.msg.ai { background: var(--floor); border-bottom-left-radius: 4px; }
+.verify { font-size: .875rem; color: var(--keep); font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.verify svg { width: 16px; height: 16px; }
+.chat-in { padding: 12px 18px 18px; display: flex; gap: 8px; }
+.chat-in input { flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid var(--rule); padding: 0 14px; }
+.chat-in button { height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--crate); color: #fff; font-weight: 800; }
+.desk-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 16px; }
+.desk-foot .progress-t { color: var(--ink-2); }
+.desk-foot .progress-t b { color: var(--ink); }
+
+/* covers: authored placeholder art (synthetic) */
+.c1 { background: linear-gradient(160deg, #ffb347 0 55%, #d94f30 55%); }
+.c2 { background: radial-gradient(circle at 70% 30%, #f3ef3d 0 22%, transparent 23%), #2e7d5b; }
+.c3 { background: radial-gradient(circle at 20% 80%, #c9b8e8 0 35%, transparent 36%), #7b3fa0; }
+.c4 { background: linear-gradient(#4a2c6b, #d46a8a); }
+.c5 { background: conic-gradient(#f2a37a, #f3ef3d, #2e7d5b, #f2a37a); }
+.c6 { background: radial-gradient(circle at 50% 50%, #10241b 0 12%, #f6f6f6 13% 40%, #1d5a43 41%); }
+.c7 { background: linear-gradient(90deg, #ffcf3d 0 50%, #ff7a3d 50%); }
+.c8 { background: #a7b5ac; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect x="3" y="9" width="20" height="20" rx="1.5" fill="#f3ef3d"/><circle cx="20" cy="13" r="9.5" fill="#10241b"/><circle cx="20" cy="13" r="3" fill="#f3ef3d"/><circle cx="20" cy="13" r="6.5" fill="none" stroke="#3f5a4c" stroke-width=".8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7v11M21 7v11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 3 4 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="m7 9 5-5 5 5M7 15l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="doc">
+  <h1>Propuesta B: Cajón de discos</h1>
+  <p>Fonea como una tienda de discos con buen criterio. El motivo de cada recomendación va escrito a mano en una tarjeta amarilla fluorescente, como las notas de "lo recomienda el dependiente". El swipe es pasar discos dentro del cajón: detrás de la tarjeta asoman los bordes de los siguientes.</p>
+  <p>Colores: verde botella de cajón para la estructura, amarillo fluorescente para el motivo y la acción principal, verde para Keep y naranja de etiqueta de precio para Skip. Letra: Bricolage Grotesque, y Kalam (a mano) solo para los motivos.</p>
+  <p class="synthetic">Datos de ejemplo: canciones reales, pero las portadas, los motivos y los estados son inventados.</p>
+</header>
+
+<main class="boards">
+<section>
+  <p class="board-label">Lista móvil, 390 px</p>
+  <div class="phone">
+    <div class="bar">
+      <div class="bar-top"><div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div><button class="icon-btn" aria-label="Menu"><svg><use href="#i-list"/></svg></button></div>
+      <div class="round-k">Round 2</div>
+      <div class="round-t">Sunday morning soul and bossa</div>
+      <div class="round-meta"><span class="progress-t num"><b>2</b> of 8 decided</span><button class="btn-fluoro"><svg><use href="#i-cards"/></svg>Swipe 4 remaining</button></div>
+    </div>
+    <div class="tools">
+      <label class="search"><svg><use href="#i-search"/></svg><input placeholder="Search songs" aria-label="Search songs or artists"></label>
+      <button class="chip-btn" aria-expanded="false"><svg><use href="#i-filter"/></svg>Filters <span class="count-badge num">1</span></button>
+    </div>
+    <ul class="list">
+      <li class="row"><div class="cover c1"><span class="vbadge" role="img" aria-label="Verified"><svg><use href="#i-check"/></svg></span></div><div style="min-width:0"><div class="r-title">Lovely Day</div><div class="r-artist">Bill Withers</div><span class="talker">Unhurried optimism, bass sets the pace</span></div><div class="acts"><span class="dot keep"><svg><use href="#i-check"/></svg>Kept</span><button class="more" aria-label="More actions for Lovely Day"><svg><use href="#i-more"/></svg></button></div></li>
+      <li class="row"><div class="cover c2"><span class="vbadge" role="img" aria-label="Verified"><svg><use href="#i-check"/></svg></span></div><div style="min-width:0"><div class="r-title">Águas de Março</div><div class="r-artist">Elis Regina, Tom Jobim</div><span class="talker">Sounds like breakfast talk</span></div><div class="acts"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button><button class="more" aria-label="More actions for Águas de Março"><svg><use href="#i-more"/></svg></button></div></li>
+      <li class="row skipped"><div class="cover c3"><span class="vbadge" role="img" aria-label="Verified"><svg><use href="#i-check"/></svg></span></div><div style="min-width:0"><div class="r-title">Be Thankful for What You Got</div><div class="r-artist">William DeVaughn</div><span class="talker">Long, easy groove</span></div><div class="acts"><span class="dot skip"><svg><use href="#i-x"/></svg>Skipped</span><button class="more" aria-label="More actions for Be Thankful for What You Got"><svg><use href="#i-more"/></svg></button></div></li>
+      <li class="row"><div class="cover c4"><span class="vbadge" role="img" aria-label="Verified"><svg><use href="#i-check"/></svg></span></div><div style="min-width:0"><div class="r-title">Feel Like Makin' Love</div><div class="r-artist">Roberta Flack</div><span class="talker">Soft Rhodes, slower than Lovely Day</span></div><div class="acts"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button><button class="more" aria-label="More actions for Feel Like Makin&#39; Love"><svg><use href="#i-more"/></svg></button></div></li>
+      <li class="row"><div class="cover c5"></div><div style="min-width:0"><div class="r-title">Mas Que Nada</div><div class="r-artist">Jorge Ben</div><span class="status warn"><svg><use href="#i-alert"/></svg>Not verified yet</span></div><div class="acts"><button class="act wide">Re-verify</button><button class="more" aria-label="More actions for Mas Que Nada"><svg><use href="#i-more"/></svg></button></div></li>
+      <li class="row"><div class="cover c6"><span class="vbadge" role="img" aria-label="Verified"><svg><use href="#i-check"/></svg></span></div><div style="min-width:0"><div class="r-title">Corcovado</div><div class="r-artist">Astrud Gilberto</div><span class="talker">Quiet bossa to close</span></div><div class="acts"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button><button class="more" aria-label="More actions for Corcovado"><svg><use href="#i-more"/></svg></button></div></li>
+      <li class="row"><div class="cover c7"><span class="vbadge" role="img" aria-label="Verified"><svg><use href="#i-check"/></svg></span></div><div style="min-width:0"><div class="r-title">Sunny</div><div class="r-artist">Bobby Hebb</div><span class="talker">Bright, simple hook</span></div><div class="acts"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button><button class="more" aria-label="More actions for Sunny"><svg><use href="#i-more"/></svg></button></div></li>
+    </ul>
+    <div class="dock"><button class="btn btn-ghost"><svg><use href="#i-chat"/></svg>Chat</button><button class="btn btn-white">Create playlist</button></div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Tarjeta de swipe, 390 px</p>
+  <div class="phone deck">
+    <div class="deck-top">
+      <button class="icon-btn" aria-label="Close and keep decisions"><svg><use href="#i-x"/></svg></button>
+      <div><div class="deck-count num">2 <span>of 4 remaining</span></div><div class="saved">Decisions save as you go</div></div>
+      <button class="icon-btn" aria-label="Undo last decision"><svg><use href="#i-undo"/></svg></button>
+    </div>
+    <div class="bin">
+      <div class="edge e3"></div><div class="edge e2"></div>
+      <article class="record">
+        <div class="art c4"><span class="swipe-hint"><svg><use href="#i-check"/></svg>Keep</span></div>
+        <div class="rec-body"><div class="rec-title">Feel Like Makin' Love</div><div class="rec-artist num">Roberta Flack, 1975</div></div>
+        <div class="shelf-talker"><div class="k">Why it's here</div><p>Soft Rhodes and a slow groove. Keeps the warmth of Lovely Day without repeating its tempo.</p></div>
+        <div class="player"><button class="play" aria-label="Pause preview"><svg><use href="#i-pause"/></svg></button><div class="track"><i></i></div><span class="time num">0:12 / 0:30</span></div>
+        <a class="alt" href="#">Open in Spotify</a>
+      </article>
+    </div>
+    <div class="note-row"><input class="note" placeholder="Add a note for the next round (optional)" aria-label="Note for the next round"></div>
+    <div class="deck-actions">
+      <button class="big-btn skip"><svg><use href="#i-x"/></svg>Skip</button>
+      <button class="later">Decide later</button>
+      <button class="big-btn keep"><svg><use href="#i-check"/></svg>Keep</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="board-label">Lista de escritorio, 1280 px</p>
+  <div class="desk">
+    <header class="topbar">
+      <div class="logo"><svg><use href="#i-logo"/></svg>Fonea</div>
+      <nav class="topnav"><a class="on" href="#">Library</a><a href="#">Playlists</a><a href="#">Guide</a></nav>
+      <label class="search"><svg><use href="#i-search"/></svg><input placeholder="Search songs or artists" aria-label="Search"></label>
+    </header>
+    <section class="main">
+      <div class="main-head">
+        <div><div class="round-k">Round 2</div><div class="round-t">Sunday morning soul and bossa</div></div>
+        <div class="head-acts"><button class="btn-crate">Refine with feedback</button></div>
+      </div>
+      <div class="dividers" role="tablist">
+        <button class="divider on" role="tab" aria-selected="true">All <span class="num">8</span></button>
+        <button class="divider" role="tab">To decide <span class="num">4</span></button>
+        <button class="divider" role="tab">Kept <span class="num">1</span></button>
+        <button class="divider" role="tab">Skipped <span class="num">1</span></button>
+        <button class="divider" role="tab">Needs review <span class="num">2</span></button>
+      </div>
+      <div class="table">
+        <div class="thead"><span></span><button>Song <svg><use href="#i-sort"/></svg></button><span>Why it's here</span><button>Status <svg><use href="#i-sort"/></svg></button><span>Decision</span><span></span></div>
+        <div class="trow"><div class="cover c1"></div><div style="min-width:0"><div class="r-title">Lovely Day</div><div class="r-artist">Bill Withers</div></div><span class="talker">Unhurried optimism, bass sets the pace</span><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="act keep on"><svg><use href="#i-check"/></svg>Kept</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c2"></div><div style="min-width:0"><div class="r-title">Águas de Março</div><div class="r-artist">Elis Regina, Tom Jobim</div></div><span class="talker">Sounds like breakfast talk</span><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c3"></div><div style="min-width:0"><div class="r-title">Be Thankful for What You Got</div><div class="r-artist">William DeVaughn</div></div><span class="talker">Long, easy groove</span><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip on"><svg><use href="#i-x"/></svg>Skipped</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c4"></div><div style="min-width:0"><div class="r-title">Feel Like Makin' Love</div><div class="r-artist">Roberta Flack</div></div><span class="talker">Soft Rhodes, slower than Lovely Day</span><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c5"></div><div style="min-width:0"><div class="r-title">Mas Que Nada</div><div class="r-artist">Jorge Ben</div></div><span class="talker">A little more energy mid-set</span><span class="status warn"><svg><use href="#i-alert"/></svg>Not verified</span><div class="seg"><button class="act wide">Re-verify</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c6"></div><div style="min-width:0"><div class="r-title">Corcovado</div><div class="r-artist">Astrud Gilberto</div></div><span class="talker">Quiet bossa to close</span><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c7"></div><div style="min-width:0"><div class="r-title">Sunny</div><div class="r-artist">Bobby Hebb</div></div><span class="talker">Bright, simple hook</span><span class="status ok"><svg><use href="#i-check"/></svg>Verified</span><div class="seg"><button class="act keep"><svg><use href="#i-check"/></svg>Keep</button><button class="act skip"><svg><use href="#i-x"/></svg>Skip</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+        <div class="trow"><div class="cover c8"></div><div style="min-width:0"><div class="r-title">Summer Madness</div><div class="r-artist">Kool &amp; The Gang</div></div><span class="talker">Long instrumental fade</span><span class="status fail"><svg><use href="#i-x"/></svg>Not found</span><div class="seg"><button class="act wide">Re-verify</button></div><button class="more" aria-label="More"><svg><use href="#i-more"/></svg></button></div>
+      </div>
+      <div class="desk-foot"><span class="progress-t num"><b>2</b> of 8 decided</span><button class="btn-crate">Create playlist from kept songs</button></div>
+    </section>
+    <aside class="chat">
+      <div class="chat-head">Chat with Fonea<button class="icon-btn" aria-label="Close chat"><svg><use href="#i-x"/></svg></button></div>
+      <div class="chat-body">
+        <div class="msg me">Something warm for a slow Sunday morning. Soul, a bit of bossa, nothing too loud.</div>
+        <div class="msg ai">Here are 8 songs for round 2. I kept Lovely Day's warmth and added more Brazilian records, as you asked.</div>
+        <div class="verify"><svg><use href="#i-check"/></svg>6 of 8 verified, 2 need review</div>
+      </div>
+      <div class="chat-in"><input placeholder="Describe what to change" aria-label="Message"><button>Send</button></div>
+    </aside>
+  </div>
+</section>
+</main>
+</body>
+</html>

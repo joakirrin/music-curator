@@ -281,22 +281,49 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+## 1.4b Visual Redesign (Mobile + Desktop)
+**Why:** The current look needs a proper pass before the swipe deck (1.5) is built on top of it  
+**Priority:** Before 1.5 (the swipe deck reuses these colors, button sizes and card style)
+
+**Tasks:**
+- Colors and proportions of the buttons (Keep / Skip / Pending sizes consistent)
+- Compact song list
+- Collapsed filters (expand on demand)
+- Usable search box
+- Chat button must not cover content
+- Delete harder to tap by accident (smaller target, confirmation or menu)
+- Own app icon (`index.html` points to `/vite.svg`, which does not exist)
+- Clean `src/index.css` of leftover Vite template styles
+- Applies to mobile and desktop
+
+**Process:** 2-3 static design directions in `docs/design-proposals/` (list and swipe card at 390 px, desktop list at 1280 px); pick one, then build
+
+**Chosen direction (2026-11-29):** A, "Entrada" (`docs/design-proposals/a-entrada.html`). Each song is a concert ticket; Keep/Skip are stamped on the stub, with "Change" to undo. Navy ink shell, teal Keep, magenta Skip, yellow primary action; Archivo typeface. Also required: every verified song in the list can play its preview by tapping its cover (no progress bar needed in the list). B and C stay in the folder as references.
+
+**Estimated:** not estimated yet
+
+---
+
 ## 1.5 Swipe to Keep/Skip (Mobile)
 **Why:** Deciding song by song should feel as quick as Tinder or Bumble  
-**Requested:** 2026-11-28
+**Requested:** 2026-11-28  
+**Depends on:** 1.4b (visual redesign)
 
-**Behavior (mobile version only):**
-- A pop-up opens on top of the song list, showing one song card at a time
-- Swipe each song to decide: Keep or Skip
-- When there are no songs left to swipe, the pop-up gives way to the regular library list
+**Requirements (mobile version only):**
+- The swipe deck opens automatically when the chat finishes verifying the songs, including automatic replacements, and closes the chat if it is open. If verification is cancelled, it does not open by itself.
+- A "Swipe remaining songs" button continues with the songs that have neither Keep nor Skip.
+- Only pending songs with status `verified` enter the deck; `unverified` and `failed` do not. If a song becomes `verified` through Re-verify, it is included among the remaining ones.
+- "Refine with Feedback" stays as it is: it only sends `verified` songs.
+- Card shows cover, title, artist and the reason for the recommendation.
+- Listen to the preview from the card (with an alternative link when there is no preview); audio stops when the card changes or the deck closes.
+- Keep/Skip buttons in addition to the swipe gesture; "decide later", undo and a counter.
+- Closing the deck does not lose decisions already made.
+- Optional note per song, reusing the existing `userFeedback` field.
+- No conflict with page scroll or with the browser back gesture.
+- Final summary screen to ask for more recommendations or create a playlist.
+- Test on a real iPhone (Chrome and Safari).
 
-**Proposed details (to confirm before building):**
-- Right = Keep, left = Skip
-- Keep/Skip buttons under the card, for accessibility
-- Which songs enter the deck (pending only?) and how failed/unverified songs are handled
-- Closing mid-way keeps the decisions already made
-- Undo the last swipe
-- Listening to a preview from the card
+**Note:** During testing, recommendation rounds stay small (5 songs today); raising to 20 comes later.
 
 **Technical note:** `framer-motion` is already a dependency and supports drag gestures
 
@@ -796,6 +823,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 8. **Toolbar Redesign** → 1-2 days
 9. **Card/Table View Toggle** → 1-2 days
 10. **Keyboard Shortcuts** → 4-6 hours
+- **Visual Redesign, mobile + desktop** (1.4b, before 1.5) → not estimated yet
 - **Swipe to Keep/Skip on mobile** (1.5) → not estimated yet
 
 **Total:** 1 week full-time
