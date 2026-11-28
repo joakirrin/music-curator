@@ -270,7 +270,7 @@ const getPlatformUrl = (platform: PlatformType): string => {
     '';
 
   return (
-    <div className={`container mx-auto px-4 py-4 border-b border-gray-700 bg-gray-700 hover:bg-gray-650 transition-colors overflow-hidden ${syncStatusClassName}`}>
+    <div id={`song-${song.id}`} className={`container mx-auto px-4 py-4 border-b border-gray-700 bg-gray-700 hover:bg-gray-650 transition-colors overflow-hidden ${syncStatusClassName}`}>
       {/* TOP META ROW */}
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         {/* Sync Status Indicator */}
@@ -599,7 +599,7 @@ const getPlatformUrl = (platform: PlatformType): string => {
 
       {/* DECISION BUTTONS */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-gray-300">Your decision:</span>
+        <span className="w-full sm:w-auto text-sm font-medium text-gray-300">Your decision:</span>
         {feedbackOptions.map((option) => (
           <button
             key={option}
@@ -618,13 +618,18 @@ const getPlatformUrl = (platform: PlatformType): string => {
               }
             }}
             className={`
-              px-3 py-1.5 rounded-full text-sm font-medium border-2 transition-all duration-200
+              min-h-[44px] min-w-[44px] px-4 py-2 rounded-full text-base sm:text-sm font-semibold border-2 transition-all duration-200
+              ${option === "pending" ? "" : "flex-1 sm:flex-none sm:min-w-[110px]"}
               ${song.feedback === option
                 ? option === "keep"
                   ? "bg-green-600 text-white border-green-600 scale-105 shadow-lg shadow-green-600/50"
                   : option === "skip"
                   ? "bg-red-600 text-white border-red-600 scale-105 shadow-lg shadow-red-600/50"
                   : "bg-gray-600 text-white border-gray-600"
+                : option === "keep"
+                ? "bg-gray-900 text-green-300 border-green-500 hover:bg-green-900/40"
+                : option === "skip"
+                ? "bg-gray-900 text-red-300 border-red-500 hover:bg-red-900/40"
                 : "bg-gray-800 text-gray-300 border-gray-600 hover:bg-gray-700"
               }
             `}

@@ -1,5 +1,5 @@
 // src/hooks/useChatState.ts
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "@/types/chat";
 
 const STORAGE_KEY = "fonea-chat-history";
@@ -97,6 +97,9 @@ export function useChatState() {
     setIsOpen(prev => !prev);
   };
 
+  // Stable and idempotent: safe to call from long-lived callbacks
+  const closeChat = useCallback(() => setIsOpen(false), []);
+
   const clearHistory = () => {
     setMessages([]);
     setCurrentRound(1); // Reset to round 1
@@ -114,6 +117,7 @@ export function useChatState() {
     updateLastMessage,
     incrementRound,
     toggleChat,
+    closeChat,
     clearHistory,
     setIsLoading,
   };

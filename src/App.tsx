@@ -75,6 +75,7 @@ export default function App() {
     updateLastMessage,
     incrementRound,
     toggleChat,
+    closeChat,
     clearHistory,
     setIsLoading: setChatLoading,
   } = useChatState();
@@ -322,6 +323,14 @@ export default function App() {
         
         // 1. Add songs to state immediately (with "checking" status)
         setSongs((prev) => [...prev, ...newSongs]);
+
+        // On phones the chat covers the whole screen: close it and show the new songs
+        if (window.matchMedia('(max-width: 767px)').matches) {
+          closeChat();
+          setTimeout(() => {
+            document.getElementById(`song-${newSongs[0]?.id}`)?.scrollIntoView({ block: 'start' });
+          }, 0);
+        }
         
         // 2. Initialize verification state in last message
         updateLastMessage({
@@ -561,7 +570,7 @@ export default function App() {
         });
       }
     },
-    [setSongs, updateLastMessage, currentRound]
+    [setSongs, updateLastMessage, currentRound, closeChat]
   );
 
   // 🆕 Cancel verification handler
@@ -864,7 +873,8 @@ const handleCopyReplacementPrompt = useCallback(() => {
               onRoundChange={setSelectedRound}
             />
 
-            <div className="flex-1 pb-8">
+            {/* Bottom padding keeps the floating button from covering the last song */}
+            <div className="flex-1 pb-24">
               {unverifiedSongs.length > 0 && (
                 <div className="container mx-auto px-4 pt-4">
                   <button
@@ -1026,7 +1036,7 @@ const handleCopyReplacementPrompt = useCallback(() => {
       />
       {/* 🆕 ADD TOASTER FOR NOTIFICATIONS */}
       <Toaster 
-        position="bottom-right"
+        position="top-center" // bottom would cover the feedback button
         toastOptions={{
           style: {
             background: '#1f2937',

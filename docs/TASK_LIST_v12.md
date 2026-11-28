@@ -44,11 +44,12 @@ _Last updated: 2025-12-09_
 **Why:** Your #1 pain point. YouTube = universal access (no 25-user limit).  
 **Status:** 50% complete (4/8 chunks done)
 
-### 🚧 Chunk 5: Import Service (CURRENT - 45 min)
+### ✅ Chunk 5: Import Service
+_Done. Known bug (to fix in 0.1): the imported playlist loses its YouTube link when saved._
+
 - `getUserYouTubePlaylists()` - List user's playlists
 - `importPlaylistFromYouTube()` - Full import with progress tracking
 - Create local Playlist with `youtubePlaylistId` reference
-- **Next:** Start immediately
 
 ### Chunk 6: useYouTubeAuth Hook (20 min)
 - Follow useSpotifyAuth pattern
@@ -56,7 +57,9 @@ _Last updated: 2025-12-09_
 - Auto-refresh on mount
 - Error handling
 
-### Chunk 7: UI Integration (30-40 min)
+### 🟡 Chunk 7: UI Integration
+_Partial: export, import and progress are in. Missing: "imported" / "pushed" state badges._
+
 - Add "Export to YouTube" button in playlists
 - Add "Import from YouTube" flow
 - Progress indicators during operations
@@ -67,7 +70,9 @@ _Last updated: 2025-12-09_
 - Visual indicators in UI
 - Error messages and retry flows
 
-### Chunk 8: Append-Only Sync (30-40 min)
+### 🟡 Chunk 8: Append-Only Sync
+_Partial: Sync mode exists. Missing `lastSyncedAt`. Bugs: repeated syncs can duplicate songs; "Replace" does not delete the old playlist._
+
 - Detect new songs in Fonea not in YouTube
 - Add new songs to end of YouTube playlist
 - Update `lastSyncedAt` timestamp
@@ -97,7 +102,9 @@ _Last updated: 2025-12-09_
 
 ---
 
-## 0.3 GPT Conversational Mode (No JSON Errors)
+## 0.3 GPT Conversational Mode (No JSON Errors) 🟡
+_Mostly done (line-based format, soft errors). Remaining: truncated song block shows raw text; unused `chat` mode; BUG-003._
+
 **Why:** Pain point #3. Breaking user experience when GPT responds naturally.  
 **Priority:** High (before mobile UX polish)
 
@@ -126,30 +133,34 @@ _Last updated: 2025-12-09_
 
 ---
 
-## 0.4 Keep/Skip UX Fixes (Critical)
+## ✅ 0.4 Keep/Skip UX Fixes (Critical)
 **Why:** Pain point #2. Core interaction must be flawless.  
 **Priority:** High (before mobile UX audit)
 
-### 0.4.1 Remove Keep Modal
+### ✅ 0.4.1 Remove Keep Modal
+_Done. The modal component stays because the "Add to Playlist" button uses it._
+
 - Keep must **NOT** open modal
 - Make Keep instant action (like Skip)
 - Show brief toast notification: "✓ Song added to library"
 - Remove modal component entirely
 
-### 0.4.2 Keep/Skip Button Visibility
+### ✅ 0.4.2 Keep/Skip Button Visibility
+_Done (not bottom-fixed: unclear which song it would act on)._
+
 - Improve visual hierarchy (especially mobile)
 - Larger touch targets (min 44x44px)
 - High contrast colors
 - Always prominent and accessible
 - Consider bottom-fixed on mobile
 
-### 0.4.3 Feedback Button Always Visible
+### ✅ 0.4.3 Feedback Button Always Visible
 - After Keep/Skip, feedback button must stay visible
 - Add floating action button (FAB) for feedback
 - Position: bottom-right, always accessible
 - Remove old redundant floating button
 
-### 0.4.4 Auto-Close Chat on Mobile
+### ✅ 0.4.4 Auto-Close Chat on Mobile
 - After recommendations load into Library
 - Auto-close chat panel to show Keep/Skip immediately
 - Add "Open Chat" button to reopen if needed
@@ -172,7 +183,9 @@ _Last updated: 2025-12-09_
 
 ---
 
-## 0.6 Basic Analytics & User Visibility
+## 0.6 Basic Analytics & User Visibility 🟡
+_Partial: Microsoft Clarity with consent. Missing most key events._
+
 **Why:** You mentioned zero visibility on who uses the app  
 **Priority:** Important for growth tracking
 
