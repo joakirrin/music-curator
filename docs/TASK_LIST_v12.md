@@ -169,7 +169,7 @@ _Product decision (2026-11-28): the "Feedback & Tools" button was removed (feedb
 
 ---
 
-## 0.5 Remove Redundant Buttons
+## ✅ 0.5 Remove Redundant Buttons
 **Why:** Cleaner UI, less confusion  
 **Priority:** Quick win (30 min)
 
