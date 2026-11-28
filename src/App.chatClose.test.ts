@@ -107,10 +107,10 @@ describe('chat after recommendations arrive', () => {
     expect(chatIsOpen()).toBe(true);
   });
 
-  it('gives Keep and Skip a 44px touch target', async () => {
+  it('gives Keep, Skip and Pending a 44px touch target', async () => {
     await askForSongs(true);
-    for (const label of ['✓ Keep', '✗ Skip']) {
-      expect(byText(label).className).toContain('min-h-[44px]');
+    for (const label of ['Keep', 'Skip', 'Pending']) {
+      expect(byText(label).className).toContain('h-11');
     }
   });
 });

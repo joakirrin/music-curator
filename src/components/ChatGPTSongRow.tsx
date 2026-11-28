@@ -9,6 +9,7 @@ import { AddToPlaylistModal } from "./AddToPlaylistModal";
 import { ExportVerificationService } from "@/services/export/exportVerificationService";
 // 🆕 NEW IMPORTS
 import { AudioPlayer } from "./AudioPlayer";
+import { DecisionButtons, type Decision } from "./DecisionButtons";
 import { fetchPlatformLink, type Platform as PlatformType } from "@/services/platformLinkService";
 import { spotifyAuth } from "@/services/spotifyAuth";
 import { toast } from "sonner";
@@ -127,12 +128,6 @@ export const ChatGPTSongRow = ({
     youtube: { loading: false, error: null },
   });
 
-  const feedbackOptions: Array<"keep" | "skip" | "pending"> = [
-    "keep",
-    "skip",
-    "pending",
-  ];
-
   const formatTimestamp = (isoString?: string) => {
     if (!isoString) return null;
     try {
@@ -149,12 +144,11 @@ export const ChatGPTSongRow = ({
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const handleKeep = () => {
-    set("feedback", "keep");
-    // Show toast notification
-    toast.success("✓ Marked as Keep", {
-      duration: 2000,
-    });
+  const handleDecision = (next: Decision) => {
+    if (next === (song.feedback ?? "pending")) return;
+    set("feedback", next);
+    const name = { keep: "Keep", skip: "Skip", pending: "Pending" }[next];
+    toast.success(`Marked as ${name}`, { duration: 1500 });
   };
 
   const getVerificationSourceLabel = (source?: string) => {
@@ -600,45 +594,10 @@ const getPlatformUrl = (platform: PlatformType): string => {
       {/* DECISION BUTTONS */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="w-full sm:w-auto text-sm font-medium text-gray-300">Your decision:</span>
-        {feedbackOptions.map((option) => (
-          <button
-            key={option}
-            onClick={() => {
-              if (option === "keep") {
-                // Allow toggling Keep on/off
-                if (song.feedback === "keep") {
-                  set("feedback", "pending");
-                  toast.info("Unmarked from Keep", { duration: 1500 });
-                } else {
-                  handleKeep();
-                }
-              } else {
-                set("feedback", option);
-                setShowPlaylistModal(false);
-              }
-            }}
-            className={`
-              min-h-[44px] min-w-[44px] px-4 py-2 rounded-full text-base sm:text-sm font-semibold border-2 transition-all duration-200
-              ${option === "pending" ? "" : "flex-1 sm:flex-none sm:min-w-[110px]"}
-              ${song.feedback === option
-                ? option === "keep"
-                  ? "bg-green-600 text-white border-green-600 scale-105 shadow-lg shadow-green-600/50"
-                  : option === "skip"
-                  ? "bg-red-600 text-white border-red-600 scale-105 shadow-lg shadow-red-600/50"
-                  : "bg-gray-600 text-white border-gray-600"
-                : option === "keep"
-                ? "bg-gray-900 text-green-300 border-green-500 hover:bg-green-900/40"
-                : option === "skip"
-                ? "bg-gray-900 text-red-300 border-red-500 hover:bg-red-900/40"
-                : "bg-gray-800 text-gray-300 border-gray-600 hover:bg-gray-700"
-              }
-            `}
-          >
-            {option === "keep" && (song.feedback === "keep" ? "✓ Kept" : "✓ Keep")}
-            {option === "skip" && (song.feedback === "skip" ? "✗ Skipped" : "✗ Skip")}
-            {option === "pending" && "⏳ Pending"}
-          </button>
-        ))}
+        <DecisionButtons
+          value={song.feedback ?? "pending"}
+          onChange={handleDecision}
+        />
 
         {song.feedback === 'keep' && (
           <button
