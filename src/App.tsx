@@ -6,7 +6,6 @@ import { Header } from "./components/Header";
 import Toolbar from "./components/Toolbar";
 import FilterBar from "./components/FilterBar";
 import { ChatGPTSongRow } from "./components/ChatGPTSongRow";
-import FailedTracksModal from "./components/FailedTracksModal";
 import { ImportYouTubePlaylistModal } from "./components/ImportYouTubePlaylistModal";
 import type { FilterType, VerificationFilterType, Song } from "./types/song";
 import type { Playlist } from "./types/playlist";
@@ -70,7 +69,6 @@ export default function App() {
     }, 350);
     return () => clearTimeout(timer);
   }, [scrollToSongId]);
-  const [isFailedTracksModalOpen, setIsFailedTracksModalOpen] = useState(false);
   const [selectedRound, setSelectedRound] = useState<number | "all">("all");
   // 🆕 PHASE 3: Warning modal state
   const [showClearWarning, setShowClearWarning] = useState(false);
@@ -629,11 +627,6 @@ export default function App() {
 const filtered = useMemo(() => {
     let result = songs;
 
-    // 🆕 ALWAYS exclude failed songs unless specifically filtering for them
-    if (verificationFilter !== "failed") {
-      result = result.filter((s) => s.verificationStatus !== "failed");
-    }
-
     if (filterType !== "all") {
       result = result.filter((s) => s.feedback === filterType);
     }
@@ -871,16 +864,7 @@ const handleExportFeedback = useCallback(() => {
               {filtered.length === 0 && (
                 <div className="container mx-auto px-4 py-12 text-center text-gray-400">
                   {verificationFilter === "failed" ? (
-                    <>
-                      Failed tracks are hidden from the main list.
-                      <br />
-                      <button
-                        onClick={() => setIsFailedTracksModalOpen(true)}
-                        className="mt-3 px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-medium hover:bg-orange-700 transition-colors inline-flex items-center gap-2"
-                      >
-                        🔄 View Failed Tracks
-                      </button>
-                    </>
+                    "No failed tracks here."
                   ) : selectedRound !== "all" ? (
                     <>
                       No songs in Round {selectedRound}.
@@ -918,12 +902,6 @@ const handleExportFeedback = useCallback(() => {
         )}
 
         {/* Modals */}
-        <FailedTracksModal
-          open={isFailedTracksModalOpen}
-          onOpenChange={setIsFailedTracksModalOpen}
-          songs={songs}
-        />
-
         <CreatePlaylistModal
           open={isCreatePlaylistModalOpen}
           onOpenChange={setIsCreatePlaylistModalOpen}
