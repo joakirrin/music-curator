@@ -300,6 +300,8 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 **Technical note:** `framer-motion` is already a dependency and supports drag gestures
 
+---
+
 # 🟨 PHASE 2 — QUALITY & POLISH (Week 4+)
 
 ## 2.1 Duplicates Management
