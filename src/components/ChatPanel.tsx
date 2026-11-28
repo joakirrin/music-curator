@@ -73,11 +73,12 @@ export default function ChatPanel({
   const [showFreshStartBanner, setShowFreshStartBanner] = useState(false);
 
   // Auto-scroll to bottom when new messages arrive
+  // Never while closed: scrollIntoView can also move the page behind the panel
   useEffect(() => {
-    if (messagesEndRef.current) {
+    if (isOpen && messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages]);
+  }, [messages, isOpen]);
   
   // 🆕 PHASE 3: Check if last assistant message suggests fresh start
   useEffect(() => {

@@ -7,7 +7,6 @@ import Toolbar from "./components/Toolbar";
 import FilterBar from "./components/FilterBar";
 import { ChatGPTSongRow } from "./components/ChatGPTSongRow";
 import FailedTracksModal from "./components/FailedTracksModal";
-import { FeedbackFAB } from "./components/FeedbackFAB";
 import { ImportYouTubePlaylistModal } from "./components/ImportYouTubePlaylistModal";
 import type { FilterType, VerificationFilterType, Song } from "./types/song";
 import type { Playlist } from "./types/playlist";
@@ -58,6 +57,19 @@ export default function App() {
   const [filterType, setFilterType] = useState<FilterType>("all");
   const [verificationFilter, setVerificationFilter] = useState<VerificationFilterType>("all");
   const [search, setSearch] = useState("");
+  const [scrollToSongId, setScrollToSongId] = useState<string | null>(null);
+
+  // Scroll only after the chat has finished sliding out (300ms) and the keyboard
+  // is closing; scrolling earlier gets overridden on iOS
+  useEffect(() => {
+    if (!scrollToSongId) return;
+    const timer = setTimeout(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      document.getElementById(`song-${scrollToSongId}`)?.scrollIntoView({ block: 'start' });
+      setScrollToSongId(null);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [scrollToSongId]);
   const [isFailedTracksModalOpen, setIsFailedTracksModalOpen] = useState(false);
   const [selectedRound, setSelectedRound] = useState<number | "all">("all");
   // 🆕 PHASE 3: Warning modal state
@@ -75,6 +87,7 @@ export default function App() {
     updateLastMessage,
     incrementRound,
     toggleChat,
+    closeChat,
     clearHistory,
     setIsLoading: setChatLoading,
   } = useChatState();
@@ -322,6 +335,17 @@ export default function App() {
         
         // 1. Add songs to state immediately (with "checking" status)
         setSongs((prev) => [...prev, ...newSongs]);
+
+        // On phones the chat covers the whole screen: close it and show the new songs
+        if (window.matchMedia('(max-width: 767px)').matches) {
+          closeChat();
+          // Clear filters so the new songs cannot be hidden
+          setFilterType("all");
+          setVerificationFilter("all");
+          setSelectedRound("all");
+          setSearch("");
+          setScrollToSongId(newSongs[0]?.id ?? null);
+        }
         
         // 2. Initialize verification state in last message
         updateLastMessage({
@@ -561,7 +585,7 @@ export default function App() {
         });
       }
     },
-    [setSongs, updateLastMessage, currentRound]
+    [setSongs, updateLastMessage, currentRound, closeChat]
   );
 
   // 🆕 Cancel verification handler
@@ -848,7 +872,6 @@ const handleCopyReplacementPrompt = useCallback(() => {
               onGetReplacements={handleGetReplacements}
               onOpenPlaylistsDrawer={() => setIsPlaylistsDrawerOpen(true)}
               onOpenCreatePlaylist={() => setIsCreatePlaylistModalOpen(true)}
-              onOpenChat={toggleChat}
               onOpenImportYouTube={() => setIsImportYouTubeModalOpen(true)} // 🆕 CHUNK 7
             />
 
@@ -864,7 +887,8 @@ const handleCopyReplacementPrompt = useCallback(() => {
               onRoundChange={setSelectedRound}
             />
 
-            <div className="flex-1 pb-8">
+            {/* Bottom padding keeps the floating button from covering the last song */}
+            <div className="flex-1 pb-24">
               {unverifiedSongs.length > 0 && (
                 <div className="container mx-auto px-4 pt-4">
                   <button
@@ -989,7 +1013,15 @@ const handleCopyReplacementPrompt = useCallback(() => {
           onUndo={handleUndoClear}
         />
 
-        <FeedbackFAB onOpenGuide={() => setDrawerOpen(true)} />
+        {/* Floating button to open the chat from anywhere in the list */}
+        {!isChatOpen && (
+          <button
+            onClick={toggleChat}
+            className="fixed bottom-6 right-6 z-30 min-h-[44px] px-5 py-3 rounded-full bg-purple-600 text-white font-semibold text-sm shadow-lg hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-500/50"
+          >
+            💬 Chat
+          </button>
+        )}
 
         {/* 🆕 PHASE 2: Chat Panel */}
         <ChatPanel
@@ -1026,7 +1058,7 @@ const handleCopyReplacementPrompt = useCallback(() => {
       />
       {/* 🆕 ADD TOASTER FOR NOTIFICATIONS */}
       <Toaster 
-        position="bottom-right"
+        position="top-center" // bottom would cover the floating chat button
         toastOptions={{
           style: {
             background: '#1f2937',
