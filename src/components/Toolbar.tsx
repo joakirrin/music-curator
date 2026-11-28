@@ -2,15 +2,11 @@
 import type { Song } from "../types/song";
 import type { Playlist } from "../types/playlist";
 
-const GPT_URL =
-  "https://chatgpt.com/g/g-69095d95449c8191a6e34a297676dae2-fonea-companion-gpt";
-
 type Props = {
   songs: Song[];
   playlists: Playlist[];
   onClear?: () => void;
   onExportFeedback: () => void;
-  onGetReplacements: () => void;
   onOpenPlaylistsDrawer: () => void;
   onOpenCreatePlaylist: () => void;
   onOpenImportYouTube: () => void; // 🆕 CHUNK 7: Import from YouTube
@@ -21,14 +17,10 @@ export default function Toolbar({
   playlists,
   onClear, 
   onExportFeedback,
-  onGetReplacements,
   onOpenPlaylistsDrawer,
   onOpenCreatePlaylist,
   onOpenImportYouTube, // 🆕 CHUNK 7
 }: Props) {
-  // Calculate failed tracks count for button display
-  const failedCount = songs.filter(s => s.verificationStatus === 'failed').length;
-  
   // Calculate Keep songs count for Create Playlist badge
   const keepCount = songs.filter(s => s.feedback === 'keep').length;
 
@@ -62,31 +54,6 @@ export default function Toolbar({
       >
         🎯 Refine with Feedback
       </button>
-
-      {/* Companion GPT Link */}
-      <a
-        href={GPT_URL}
-        target="_blank"
-        rel="noreferrer"
-        className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-purple-600 text-white border-purple-600 hover:bg-purple-700 font-medium transition-colors"
-        title="Open the Fonea Companion GPT in a new tab"
-      >
-        🧠 Open Companion GPT
-      </a>
-
-      {/* Get Replacements Button */}
-      {failedCount > 0 && (
-        <button
-          onClick={onGetReplacements}
-          className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-orange-600 text-white border-orange-600 hover:bg-orange-700 font-medium transition-colors inline-flex items-center gap-1"
-          title={`Get replacements for ${failedCount} failed track${failedCount !== 1 ? 's' : ''}`}
-        >
-          <span>🔄 Get Replacements</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-orange-700 text-xs font-bold">
-            {failedCount}
-          </span>
-        </button>
-      )}
 
       {/* ✅ NEW: Create Playlist Button */}
       <button
