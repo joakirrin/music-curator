@@ -27,7 +27,10 @@ const byText = (text: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!;
 const chatIsOpen = () => document.querySelector('.translate-x-0') !== null;
 
-async function askForSongs(isPhone: boolean) {
+// Ids of the elements scrolled to while the chat was closed
+let scrolledWhileClosed: string[] = [];
+
+async function askForSongs(isPhone: boolean, beforeAsking?: () => Promise<void>) {
   window.matchMedia = vi.fn((query: string) => ({
     matches: isPhone && query === '(max-width: 767px)',
     addEventListener: () => {},
@@ -37,6 +40,7 @@ async function askForSongs(isPhone: boolean) {
   const container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
   await act(async () => root.render(createElement(App)));
+  await beforeAsking?.();
   await act(async () => byText('Chat').click());
   expect(chatIsOpen()).toBe(true);
 
@@ -49,13 +53,17 @@ async function askForSongs(isPhone: boolean) {
   await act(async () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   });
-  await act(async () => new Promise((r) => setTimeout(r, 20)));
+  // Longer than the delay that waits for the chat to slide out
+  await act(async () => new Promise((r) => setTimeout(r, 400)));
 }
 
 describe('chat after recommendations arrive', () => {
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-    Element.prototype.scrollIntoView = vi.fn();
+    scrolledWhileClosed = [];
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      if (!chatIsOpen()) scrolledWhileClosed.push(this.id);
+    });
     localStorage.clear();
     localStorage.setItem('fonea.onboarding.seen', '1');
   });
@@ -65,11 +73,33 @@ describe('chat after recommendations arrive', () => {
     vi.unstubAllGlobals();
   });
 
-  it('closes on a phone and scrolls to the new song', async () => {
-    await askForSongs(true);
-    expect(document.querySelector('[id^="song-"]')).not.toBeNull();
+  it('on a phone: closes, clears filters and scrolls only to the first new song', async () => {
+    localStorage.setItem(
+      'fonea.songs.v1',
+      JSON.stringify([{ id: 'old', title: 'Old', artist: 'A', round: 1, feedback: 'keep', platforms: [] }])
+    );
+    await askForSongs(true, async () => {
+      // A "Skip" filter would hide every new (pending) song
+      const status = document.querySelector('select')!;
+      await act(async () => {
+        status.value = 'skip';
+        status.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(document.getElementById('song-old')).toBeNull();
+    });
+
     expect(chatIsOpen()).toBe(false);
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    const ids = [...document.querySelectorAll('[id^="song-"]')].map((el) => el.id);
+    expect(ids).toHaveLength(2);
+    // The chat's own auto-scroll must not move the page once it is closed
+    expect(scrolledWhileClosed).toEqual([ids[1]]);
+  });
+
+  it('floating chat button replaces the feedback button', async () => {
+    await askForSongs(true);
+    expect(document.body.textContent).not.toContain('Feedback & Tools');
+    await act(async () => byText('💬 Chat').click());
+    expect(chatIsOpen()).toBe(true);
   });
 
   it('stays open on desktop', async () => {

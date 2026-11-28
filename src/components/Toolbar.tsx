@@ -13,7 +13,6 @@ type Props = {
   onGetReplacements: () => void;
   onOpenPlaylistsDrawer: () => void;
   onOpenCreatePlaylist: () => void;
-  onOpenChat: () => void; // 🆕 PHASE 2: Open chat button
   onOpenImportYouTube: () => void; // 🆕 CHUNK 7: Import from YouTube
 };
 
@@ -25,7 +24,6 @@ export default function Toolbar({
   onGetReplacements,
   onOpenPlaylistsDrawer,
   onOpenCreatePlaylist,
-  onOpenChat, // 🆕 PHASE 2
   onOpenImportYouTube, // 🆕 CHUNK 7
 }: Props) {
   // Calculate failed tracks count for button display
@@ -36,14 +34,6 @@ export default function Toolbar({
 
   return (
     <div className="container mx-auto px-4 py-4 flex items-center gap-2 border-b border-gray-700 bg-gray-900 flex-wrap">
-      {/* 🆕 PHASE 2: Open Chat Button */}
-      <button
-        onClick={onOpenChat}
-        className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-purple-600 text-white border-purple-600 hover:bg-purple-700 font-medium transition-colors"
-      >
-        💬 Open Chat
-      </button>
-
       {/* 🆕 CHUNK 7: Import from YouTube Button */}
       <button
         onClick={onOpenImportYouTube}

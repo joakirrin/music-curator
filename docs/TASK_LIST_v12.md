@@ -154,16 +154,15 @@ _Done (not bottom-fixed: unclear which song it would act on)._
 - Always prominent and accessible
 - Consider bottom-fixed on mobile
 
-### ✅ 0.4.3 Feedback Button Always Visible
-- After Keep/Skip, feedback button must stay visible
-- Add floating action button (FAB) for feedback
-- Position: bottom-right, always accessible
-- Remove old redundant floating button
+### ✅ 0.4.3 Floating Chat Button (replaces the feedback button)
+_Product decision (2026-11-28): the "Feedback & Tools" button was removed (feedback form, Companion GPT and its guide shortcut). A floating "Chat" button took its place. The guide is still in the header._
+
+---
 
 ### ✅ 0.4.4 Auto-Close Chat on Mobile
 - After recommendations load into Library
 - Auto-close chat panel to show Keep/Skip immediately
-- Add "Open Chat" button to reopen if needed
+- The floating "Chat" button reopens it
 
 **Estimated:** 2-3 hours  
 **Impact:** HIGH - Core UX must work perfectly
