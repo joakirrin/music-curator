@@ -1,58 +1,83 @@
 // src/components/Header.tsx
-// ✅ UPDATED: Added YouTube login support alongside Spotify
-
+// Redesign (roadmap 1.4b): navy shell. Desktop keeps the account and guide buttons in the bar;
+// on phones they move into the menu sheet together with the library actions.
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { Menu } from "lucide-react";
 import { FoneaLogo } from "./FoneaLogo";
 import { SpotifyLoginButton } from "./SpotifyLoginButton";
 import { YouTubeLoginButton } from "./YouTubeLoginButton";
+import { MobileMenu } from "./MobileMenu";
 
 type HeaderProps = {
   onOpenGuide: () => void;
+  playlistsCount: number;
+  onOpenPlaylists: () => void;
+  onImportYouTube: () => void;
+  /** Only passed when the library has songs */
+  onNewSession?: () => void;
+  onDeleteAll?: () => void;
 };
 
-export const Header = ({ onOpenGuide }: HeaderProps) => {
+export const Header = ({
+  onOpenGuide,
+  playlistsCount,
+  onOpenPlaylists,
+  onImportYouTube,
+  onNewSession,
+  onDeleteAll,
+}: HeaderProps) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <motion.header
       initial={{ y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="border-b border-gray-700 bg-gray-900"
+      className="bg-fonea-ink text-white"
     >
-      <div className="container mx-auto px-4 py-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          {/* Left: Logo and tagline */}
-          <div className="flex flex-col items-start">
-            <div className="flex items-center gap-3">
-              <FoneaLogo
-                className="text-emerald-500 h-[clamp(40px,6vw,64px)] w-[clamp(40px,6vw,64px)]"
-                labelClassName="text-[clamp(32px,5.2vw,52px)] font-extrabold tracking-tight text-white"
-              />
-            </div>
-            <p className="mt-2 text-[clamp(14px,1.5vw,18px)] text-gray-400 font-medium leading-snug">
-              Sound Curator
-            </p>
-          </div>
+      <div className="container mx-auto px-4 py-3 sm:py-4">
+        <div className="flex items-center justify-between gap-4">
+          <FoneaLogo
+            className="h-9 w-9 sm:h-11 sm:w-11"
+            labelClassName="text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
+          />
 
-          {/* Right: Utility buttons */}
-          <div className="flex items-center gap-3">
-            {/* 🆕 YouTube login button */}
+          {/* Desktop: accounts and guide stay in the bar */}
+          <div className="hidden sm:flex items-center gap-3">
             <YouTubeLoginButton />
-
-            {/* Spotify login button */}
             <SpotifyLoginButton />
-
-            {/* Open Guide button */}
             <button
               onClick={onOpenGuide}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-600 bg-transparent text-gray-300 text-sm font-medium hover:bg-gray-700 hover:text-white hover:border-gray-500 transition-colors"
+              className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl border border-fonea-ink-2 bg-transparent text-white text-sm font-semibold hover:bg-fonea-ink-3 transition-colors"
               title="Open getting started guide"
             >
-              <span className="text-base">📖</span>
-              <span className="hidden sm:inline">Guide</span>
+              Guide
             </button>
           </div>
+
+          {/* Phone: one menu button */}
+          <button
+            onClick={() => setMenuOpen(true)}
+            className="sm:hidden w-11 h-11 grid place-items-center rounded-xl hover:bg-fonea-ink-3"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+          >
+            <Menu className="h-6 w-6" aria-hidden="true" />
+          </button>
         </div>
       </div>
+
+      <MobileMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onOpenGuide={onOpenGuide}
+        playlistsCount={playlistsCount}
+        onOpenPlaylists={onOpenPlaylists}
+        onImportYouTube={onImportYouTube}
+        onNewSession={onNewSession}
+        onDeleteAll={onDeleteAll}
+      />
     </motion.header>
   );
 };

@@ -15,15 +15,17 @@ export function FoneaLogo({
       aria-hidden="true"
       className={clsx("h-8 w-8", className)}
     >
-      <g fill="currentColor">
-        <circle cx="24" cy="32" r="20" />
-        <circle cx="24" cy="32" r="6" fill="white" />
+      {/* Original disc-and-tonearm mark, in the redesign palette */}
+      <circle cx="24" cy="32" r="20" fill="#f2b705" />
+      <circle cx="24" cy="32" r="13" fill="none" stroke="#1b1f3b" strokeOpacity=".25" strokeWidth="1.5" />
+      <circle cx="24" cy="32" r="6" fill="#1b1f3b" />
+      <g fill="#2bb5b8">
         <path d="M36 22 L50 10 L54 14 L42 26" />
         <rect x="51.5" y="11.5" width="6" height="6" rx="1" />
         <path
           d="M36 46 A16 16 0 0 1 40 32"
           fill="none"
-          stroke="currentColor"
+          stroke="#2bb5b8"
           strokeWidth="4"
           strokeLinecap="round"
         />
@@ -38,7 +40,7 @@ export function FoneaLogo({
       {Icon}
       <span
         className={clsx(
-          "text-2xl font-semibold tracking-tight",
+          "text-2xl font-extrabold tracking-tight",
           labelClassName
         )}
       >

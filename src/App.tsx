@@ -39,6 +39,7 @@ import { verifySongsInBatch } from "./utils/verificationOrchestrator";
 import { mapChatGPTRecommendationToSong } from "./utils/songMappers";
 import { useSessionState } from "./hooks/useSessionState";
 import { SessionIndicator } from "./components/SessionIndicator";
+import { confirmNewSession } from "./utils/confirmNewSession";
 import { getOrphanedKeptSongs, keepPendingAsUnverified } from "./utils/libraryHelpers";
 import { useUndoClear } from "./hooks/useUndoClear";
 import { UndoIndicator } from "./components/UndoIndicator";
@@ -796,12 +797,19 @@ const handleExportFeedback = useCallback(() => {
   return (
     // 🆕 WRAP EVERYTHING WITH AudioProvider - THIS IS THE ONLY CHANGE IN THE RETURN STATEMENT
     <AudioProvider>
-      <div className="min-h-screen bg-gray-800 flex flex-col">
+      <div className="min-h-screen bg-fonea-paper flex flex-col">
         {/* ✅ GDPR-COMPLIANT PRIVACY SYSTEM */}
         <CookieConsentBanner />
         <PrivacyRouteHandler />
 
-        <Header onOpenGuide={() => setDrawerOpen(true)} />
+        <Header
+          onOpenGuide={() => setDrawerOpen(true)}
+          playlistsCount={playlists.length}
+          onOpenPlaylists={() => setIsPlaylistsDrawerOpen(true)}
+          onImportYouTube={() => setIsImportYouTubeModalOpen(true)}
+          onNewSession={hasContent ? () => confirmNewSession(songs.length, handleNewSession) : undefined}
+          onDeleteAll={hasContent ? onClear : undefined}
+        />
 
         {/* 🆕 PHASE 1: Session Indicator */}
         {hasContent && (
@@ -835,18 +843,36 @@ const handleExportFeedback = useCallback(() => {
               onRoundChange={setSelectedRound}
             />
 
-            {/* Bottom padding keeps the floating button from covering the last song */}
-            <div className="flex-1 pb-24">
+            {/* Bottom padding keeps the bottom bar from covering the last song */}
+            <div className="flex-1 pb-28 sm:pb-24">
               {unverifiedSongs.length > 0 && (
-                <div className="container mx-auto px-4 pt-4">
-                  <button
-                    onClick={() => reverifySongs(unverifiedSongs)}
-                    className="px-3 py-2 rounded-xl border text-sm bg-orange-600 text-white border-orange-600 hover:bg-orange-700"
-                  >
-                    ↻ Re-verify {unverifiedSongs.length} unverified
-                  </button>
+                <div className="container mx-auto px-3 sm:px-4 pt-3">
+                  <div className="flex items-center gap-2 min-h-[44px] pl-3 pr-1 rounded-xl bg-fonea-warn-tint text-[#4d3800] text-sm font-semibold">
+                    <span className="tabular-nums">
+                      {unverifiedSongs.length === 1 ? "1 song needs review" : `${unverifiedSongs.length} songs need review`}
+                    </span>
+                    <button
+                      onClick={() => reverifySongs(unverifiedSongs)}
+                      className="ml-auto min-h-[40px] px-3 font-bold text-fonea-ink underline underline-offset-2"
+                    >
+                      ↻ Re-verify {unverifiedSongs.length} unverified
+                    </button>
+                  </div>
                 </div>
               )}
+
+              {/* Phone: progress and Refine (desktop has them in the toolbar and filter bar) */}
+              <div className="sm:hidden container mx-auto px-4 pt-3 pb-1 flex items-center justify-between gap-3">
+                <span className="text-[15px] text-fonea-ink-2 tabular-nums">
+                  <b className="text-fonea-ink">{songs.filter((x) => x.feedback === "keep" || x.feedback === "skip").length}</b> of {songs.length} decided
+                </span>
+                <button
+                  onClick={handleExportFeedback}
+                  className="min-h-[44px] px-4 rounded-xl bg-fonea-sun text-fonea-ink text-[15px] font-bold shadow-[0_2px_0_#c99600]"
+                >
+                  Refine with Feedback
+                </button>
+              </div>
               {filtered.map((s) => (
                 <ChatGPTSongRow
                   key={s.id}
@@ -862,7 +888,7 @@ const handleExportFeedback = useCallback(() => {
               ))}
 
               {filtered.length === 0 && (
-                <div className="container mx-auto px-4 py-12 text-center text-gray-400">
+                <div className="container mx-auto px-4 py-12 text-center text-fonea-ink-2">
                   {verificationFilter === "failed" ? (
                     "No failed tracks here."
                   ) : selectedRound !== "all" ? (
@@ -870,7 +896,7 @@ const handleExportFeedback = useCallback(() => {
                       No songs in Round {selectedRound}.
                       <button
                         onClick={() => setSelectedRound("all")}
-                        className="ml-2 text-emerald-400 hover:text-emerald-300 underline"
+                        className="ml-2 font-semibold text-fonea-teal underline"
                       >
                         View all rounds
                       </button>
@@ -886,7 +912,7 @@ const handleExportFeedback = useCallback(() => {
                       No songs yet. Click{" "}
                       <button
                         onClick={() => { if (!isChatOpen) toggleChat(); }}
-                        className="text-emerald-400 hover:text-emerald-300 underline"
+                        className="font-semibold text-fonea-teal underline"
                       >
                         💬 Open the chat
                       </button>{" "}
@@ -898,7 +924,10 @@ const handleExportFeedback = useCallback(() => {
             </div>
           </>
         ) : (
-          <EmptyState onOpenChat={toggleChat} onOpenGuide={() => setDrawerOpen(true)} />
+          // EmptyState keeps its dark styling until Part 2 of the redesign
+          <div className="flex-1 flex bg-fonea-ink">
+            <EmptyState onOpenChat={toggleChat} onOpenGuide={() => setDrawerOpen(true)} />
+          </div>
         )}
 
         {/* Modals */}
@@ -945,14 +974,24 @@ const handleExportFeedback = useCallback(() => {
           onUndo={handleUndoClear}
         />
 
-        {/* Floating button to open the chat from anywhere in the list */}
+        {/* Bottom bar: Chat (and Create playlist on phones). It never covers a song: the list has bottom padding. */}
         {!isChatOpen && (
-          <button
-            onClick={toggleChat}
-            className="fixed bottom-6 right-6 z-30 min-h-[44px] px-5 py-3 rounded-full bg-purple-600 text-white font-semibold text-sm shadow-lg hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-500/50"
-          >
-            💬 Chat
-          </button>
+          <div className="fixed z-30 inset-x-0 bottom-0 flex justify-end gap-2.5 px-4 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))] bg-fonea-stock border-t-[1.5px] border-fonea-rule">
+            <button
+              onClick={toggleChat}
+              className="flex-1 sm:flex-none sm:min-w-[160px] min-h-[48px] px-5 rounded-xl border-[1.5px] border-fonea-ink bg-fonea-stock text-fonea-ink font-bold"
+            >
+              💬 Chat
+            </button>
+            {hasContent && (
+              <button
+                onClick={() => setIsCreatePlaylistModalOpen(true)}
+                className="sm:hidden flex-1 min-h-[48px] px-5 rounded-xl bg-fonea-ink text-white font-bold"
+              >
+                Create playlist
+              </button>
+            )}
+          </div>
         )}
 
         {/* 🆕 PHASE 2: Chat Panel */}
@@ -993,9 +1032,9 @@ const handleExportFeedback = useCallback(() => {
         position="top-center" // bottom would cover the floating chat button
         toastOptions={{
           style: {
-            background: '#1f2937',
+            background: '#1b1f3b',
             color: '#fff',
-            border: '1px solid #374151',
+            border: '1px solid #343a63',
           },
         }}
       />
