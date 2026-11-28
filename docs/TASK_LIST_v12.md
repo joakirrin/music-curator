@@ -298,7 +298,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 **Process:** 2-3 static design directions in `docs/design-proposals/` (list and swipe card at 390 px, desktop list at 1280 px); pick one, then build
 
-**Chosen direction (2026-11-29):** A, "Entrada" (`docs/design-proposals/a-entrada.html`). Each song is a concert ticket; Keep/Skip are stamped on the stub, with "Change" to undo. Navy ink shell, teal Keep, magenta Skip, yellow primary action; Archivo typeface. Also required: every verified song in the list can play its preview by tapping its cover (no progress bar needed in the list). B and C stay in the folder as references.
+**Chosen direction (2026-11-29):** A, "Entrada" (`docs/design-proposals/a-entrada.html`). Each song is a concert ticket; Keep/Skip are stamped on the stub, with "Change" to undo. Navy ink shell, teal Keep, magenta Skip, yellow primary action; Archivo typeface. Also required: every verified song in the list can play its preview by tapping its cover (no progress bar needed in the list). The play button over the cover is translucent ("liquid glass") so the cover stays visible. Keep the original Fonea logo (disc and tonearm) in the new palette. Also designed in the same file: saved playlists, create playlist, import from YouTube, open a playlist, library options, and "Delete all songs" (confirmation, quick save of kept songs, 10-minute undo). B and C stay in the folder as references.
 
 **Estimated:** not estimated yet
 
