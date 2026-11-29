@@ -6,6 +6,11 @@ import { formatDistanceToNow } from 'date-fns';
 import { PlaylistDetailModal } from './PlaylistDetailModal';
 import { PushPlaylistModal } from './PushPlaylistModal';
 import { spotifyAuth } from '@/services/spotifyAuth';
+import { Info, Plus, X, Youtube } from 'lucide-react';
+import { formatPlaylistDuration } from '@/utils/playlistView';
+import { PlaylistMosaic } from './PlaylistMosaic';
+import { PlaylistStatusBadges } from './PlaylistBadges';
+import { SpotifyMark } from './FoneaSheet';
 
 type Props = {
   open: boolean;
@@ -13,6 +18,7 @@ type Props = {
   playlists: Playlist[];
   onDeletePlaylist: (id: string) => void;
   onOpenCreatePlaylist: () => void;
+  onImportYouTube?: () => void;
   onRemoveSongFromPlaylist: (playlistId: string, songId: string) => void;
   onMarkAsSynced: (playlistId: string, spotifyPlaylistId: string, spotifyUrl: string) => void;
   onUpdatePlaylistSongs: (playlistId: string, updatedSongs: Song[]) => void;
@@ -25,6 +31,7 @@ export const PlaylistsDrawer = ({
   playlists,
   onDeletePlaylist,
   onOpenCreatePlaylist,
+  onImportYouTube,
   onRemoveSongFromPlaylist,
   onMarkAsSynced,
   onUpdatePlaylistSongs,
@@ -87,30 +94,6 @@ export const PlaylistsDrawer = ({
     };
   }, [open, isDetailModalOpen, isPushModalOpen, onOpenChange]);
 
-  const getPlaylistStats = (playlist: Playlist) => {
-    const songCount = playlist.songs.length;
-    
-    const totalSeconds = playlist.songs.reduce((acc, song) => {
-      if (song.durationMs) return acc + Math.floor(song.durationMs / 1000);
-      if (song.duration) return acc + song.duration;
-      return acc;
-    }, 0);
-
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    
-    let durationText = '';
-    if (hours > 0) {
-      durationText = `${hours}h ${minutes}m`;
-    } else if (minutes > 0) {
-      durationText = `${minutes}m`;
-    } else if (totalSeconds > 0) {
-      durationText = `<1m`;
-    }
-
-    return { songCount, durationText };
-  };
-
   const formatTimestamp = (isoString: string) => {
     try {
       return formatDistanceToNow(new Date(isoString), { addSuffix: true });
@@ -119,14 +102,13 @@ export const PlaylistsDrawer = ({
     }
   };
 
-  const handleDelete = (e: React.MouseEvent, playlist: Playlist) => {
-    e.stopPropagation(); // Prevent opening modal
-    
+  const confirmDelete = (playlist: Playlist) => {
     if (window.confirm(
       `⚠️ Delete playlist "${playlist.name}"?\n\n` +
       `This will NOT delete songs from your library.\n` +
       (playlist.synced ? `The playlist will remain on Spotify.` : '')
     )) {
+      setIsDetailModalOpen(false);
       onDeletePlaylist(playlist.id);
     }
   };
@@ -180,201 +162,139 @@ const handlePushToSpotify = async (e: React.MouseEvent, playlistId: string) => {
   return (
     <>
       {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/50 z-40 transition-opacity duration-300"
-        style={{ opacity: open ? 1 : 0 }}
-      />
+      <div className="fixed inset-0 bg-fonea-ink/55 z-40" />
 
       {/* Drawer */}
       <div
         ref={drawerRef}
-        className="fixed top-0 right-0 h-full w-full md:w-[600px] lg:w-[700px] bg-gray-900 border-l border-gray-700 shadow-2xl z-50 flex flex-col transform transition-transform duration-300 ease-in-out"
-        style={{ transform: open ? 'translateX(0)' : 'translateX(100%)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Playlists"
+        className="fixed top-0 right-0 h-full w-full md:w-[600px] lg:w-[700px] bg-fonea-paper text-fonea-ink shadow-2xl z-50 flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700 bg-gray-800">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">📚</span>
-            <div>
-              <h2 className="text-xl font-bold text-white">Your Playlists</h2>
-              <p className="text-sm text-gray-400">
-                {playlists.length} playlist{playlists.length !== 1 ? 's' : ''}
-              </p>
-            </div>
+        <div className="flex items-center justify-between bg-fonea-ink text-white pl-4 pr-2 py-3">
+          <div>
+            <h2 className="text-[22px] font-extrabold tracking-tight leading-tight">Playlists</h2>
+            <p className="text-[13px] text-[#b9bfdc] tabular-nums">
+              {playlists.length} playlist{playlists.length !== 1 ? 's' : ''}
+            </p>
           </div>
-          
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
-            className="p-2 rounded-lg hover:bg-gray-700 text-gray-400 hover:text-white transition-colors"
-            title="Close"
+            className="w-11 h-11 grid place-items-center rounded-[10px]"
+            aria-label="Close playlists"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Warning */}
-        <div className="px-6 py-3 bg-amber-900/20 border-b border-amber-700/30">
-          <p className="text-xs text-amber-400 flex items-start gap-2">
-            <span>⚠️</span>
-            <span>
-              Songs in playlists are saved permanently. Even if deleted from library, they stay in playlists!
-            </span>
-          </p>
-        </div>
+        {/* Notice */}
+        <p className="mx-4 mt-3 rounded-[10px] bg-fonea-warn-tint px-3 py-2 text-sm font-semibold text-[#4d3800] flex items-start gap-2">
+          <Info className="h-4 w-4 mt-0.5 flex-none" aria-hidden="true" />
+          Songs in playlists are saved permanently. Even if deleted from the library, they stay in playlists.
+        </p>
 
-        {/* Create Playlist button at top */}
-        <div className="px-6 py-4 border-b border-gray-700">
+        {/* Actions */}
+        <div className="flex gap-2 px-4 pt-3">
           <button
+            type="button"
             onClick={onOpenCreatePlaylist}
-            className="w-full px-4 py-3 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors inline-flex items-center justify-center gap-3 shadow-lg"
+            className="flex-1 min-h-[44px] rounded-[10px] bg-fonea-sun text-fonea-ink font-bold text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_2px_0_#c99600]"
           >
-            <span className="text-2xl">➕</span>
-            <span>Create New Playlist</span>
+            <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
+            New playlist
           </button>
+          {onImportYouTube && (
+            <button
+              type="button"
+              onClick={onImportYouTube}
+              className="flex-1 min-h-[44px] rounded-[10px] border-[1.5px] border-fonea-rule bg-white font-bold text-sm inline-flex items-center justify-center gap-1.5"
+            >
+              <Youtube className="h-[18px] w-[18px] text-fonea-magenta" aria-hidden="true" />
+              Import from YouTube
+            </button>
+          )}
         </div>
 
         {/* Content - scrollable */}
-        <div className="flex-1 overflow-y-auto px-6 py-6">
+        <div className="flex-1 overflow-y-auto px-4 py-3">
           {playlists.length === 0 ? (
-            // Empty state
-            <div className="flex flex-col items-center justify-center h-full text-center px-4">
-              <div className="text-6xl mb-4">🎵</div>
-              <h3 className="text-xl font-bold text-white mb-2">No playlists yet</h3>
-              <p className="text-gray-400 mb-6 max-w-sm">
-                Start organizing your music by creating your first playlist!
+            <div className="flex flex-col items-center justify-center h-full text-center px-4 pb-16">
+              <h3 className="text-xl font-extrabold tracking-tight mb-1">No playlists yet</h3>
+              <p className="text-fonea-ink-2 mb-5 max-w-sm">
+                Keep the songs you like, then save them as your first playlist.
               </p>
               <button
+                type="button"
                 onClick={onOpenCreatePlaylist}
-                className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors inline-flex items-center gap-2"
+                className="min-h-[50px] rounded-xl bg-fonea-ink text-white font-extrabold px-6"
               >
-                <span>➕</span>
-                <span>Create Your First Playlist</span>
+                Create your first playlist
               </button>
             </div>
           ) : (
-            // Playlist cards grid
-            <div className="grid grid-cols-1 gap-4">
+            <ul className="flex flex-col gap-2">
               {playlists.map((playlist) => {
-                const { songCount, durationText } = getPlaylistStats(playlist);
-                
+                const songCount = playlist.songs.length;
+                const durationText = formatPlaylistDuration(playlist.songs);
+
                 return (
-                  <div
-                    key={playlist.id}
-                    className="bg-gray-800 border border-gray-700 rounded-xl p-5 hover:border-gray-600 transition-colors cursor-pointer"
-                    onClick={() => handlePlaylistClick(playlist.id)}
-                  >
-                    {/* Header row */}
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-white truncate">
-                          {playlist.name}
-                        </h3>
+                  <li key={playlist.id} className="rounded-[10px] bg-white shadow-[0_1px_2px_rgba(27,31,59,0.12)]">
+                    <button
+                      type="button"
+                      onClick={() => handlePlaylistClick(playlist.id)}
+                      className="w-full grid grid-cols-[56px_1fr_72px] gap-3 items-center p-2.5 text-left"
+                    >
+                      <PlaylistMosaic songs={playlist.songs} />
+                      <span className="min-w-0">
+                        <span className="block font-bold truncate">{playlist.name}</span>
                         {playlist.description && (
-                          <p className="text-sm text-gray-400 mt-1 line-clamp-2">
-                            {playlist.description}
-                          </p>
+                          <span className="block text-[13px] text-fonea-ink-2 line-clamp-2">{playlist.description}</span>
                         )}
-                      </div>
-                      
-                      {/* Sync status badge */}
-                      <div className="ml-3 flex-shrink-0">
-                        {playlist.synced ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-emerald-600 text-white">
-                            <span>✓</span>
-                            <span>Synced</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-700 text-gray-300">
-                            <span>📱</span>
-                            <span>Local</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Stats row */}
-                    <div className="flex items-center gap-4 mb-3 text-sm text-gray-400">
-                      <span className="flex items-center gap-1">
-                        <span>🎵</span>
-                        <span>{songCount} song{songCount !== 1 ? 's' : ''}</span>
+                        <span className="block text-[13px] text-fonea-ink-2 mt-0.5">
+                          {playlist.isPublic ? 'Public' : 'Private'}
+                          {durationText ? ` · ${durationText}` : ''}
+                          {` · Created ${formatTimestamp(playlist.createdAt)}`}
+                        </span>
+                        <span className="block mt-1.5">
+                          <PlaylistStatusBadges playlist={playlist} />
+                        </span>
                       </span>
-                      
-                      {durationText && (
-                        <>
-                          <span className="text-gray-600">·</span>
-                          <span className="flex items-center gap-1">
-                            <span>⏱️</span>
-                            <span>{durationText}</span>
-                          </span>
-                        </>
-                      )}
-                      
-                      <span className="text-gray-600">·</span>
-                      
-                      <span className="flex items-center gap-1">
-                        {playlist.isPublic ? (
-                          <>
-                            <span>🌐</span>
-                            <span>Public</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>🔒</span>
-                            <span>Private</span>
-                          </>
-                        )}
+                      <span className="ticket-perf self-stretch grid place-content-center text-center text-xs text-fonea-ink-2">
+                        <b className="block text-xl text-fonea-ink font-extrabold tabular-nums">{songCount}</b>
+                        {songCount === 1 ? 'song' : 'songs'}
                       </span>
-                    </div>
+                    </button>
 
-                    {/* Created timestamp */}
-                    <p className="text-xs text-gray-500 mb-4">
-                      Created {formatTimestamp(playlist.createdAt)}
-                    </p>
-
-                    {/* Action buttons */}
-                    <div className="flex items-center gap-2">
+                    <div className="border-t-[1.5px] border-fonea-paper px-2.5 py-1.5">
                       {playlist.synced && playlist.spotifyUrl ? (
-                        // Already synced - show link to Spotify
                         <a
                           href={playlist.spotifyUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="flex-1 px-4 py-2 rounded-lg bg-[#1DB954] text-white text-sm font-medium hover:bg-[#1ed760] transition-colors text-center inline-flex items-center justify-center gap-2"
+                          className="min-h-[44px] inline-flex items-center gap-2 px-1 text-sm font-bold"
                         >
-                          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                            <path d="M12 0a12 12 0 100 24 12 12 0 000-24Zm5.2 16.7a.9.9 0 01-1.2.3c-3.2-2-7.6-2.5-12.3-1.3a.9.9 0 01-.4-1.7c5.1-1.3 10.2-.7 13.9 1.6a.9.9 0 01.4 1.1Zm1.7-3.6a1 1 0 01-1.3.3c-3.7-2.3-9.3-3-13.5-1.6a1 1 0 11-.6-1.9c4.9-1.5 11.2-.7 15.5 2a1 1 0 01-.1 1.2Zm.1-3.8c-4.3-2.6-11.4-2.8-15.8-1.5a1.2 1.2 0 11-.7-2.2c5.1-1.5 13-1.2 18 1.8a1.2 1.2 0 01-1.3 2Z" />
-                          </svg>
-                          <span>Open in Spotify</span>
+                          <SpotifyMark className="w-4 h-4" />
+                          Open in Spotify
                         </a>
                       ) : (
-                        // Not synced yet - show push button
                         <button
+                          type="button"
                           onClick={(e) => handlePushToSpotify(e, playlist.id)}
                           disabled={songCount === 0}
-                          className="flex-1 px-4 py-2 rounded-lg bg-[#1DB954] text-white text-sm font-medium hover:bg-[#1ed760] disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-2"
+                          className="min-h-[44px] inline-flex items-center gap-2 px-1 text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                            <path d="M12 0a12 12 0 100 24 12 12 0 000-24Zm5.2 16.7a.9.9 0 01-1.2.3c-3.2-2-7.6-2.5-12.3-1.3a.9.9 0 01-.4-1.7c5.1-1.3 10.2-.7 13.9 1.6a.9.9 0 01.4 1.1Zm1.7-3.6a1 1 0 01-1.3.3c-3.7-2.3-9.3-3-13.5-1.6a1 1 0 11-.6-1.9c4.9-1.5 11.2-.7 15.5 2a1 1 0 01-.1 1.2Zm.1-3.8c-4.3-2.6-11.4-2.8-15.8-1.5a1.2 1.2 0 11-.7-2.2c5.1-1.5 13-1.2 18 1.8a1.2 1.2 0 01-1.3 2Z" />
-                          </svg>
-                          <span>Push to Spotify</span>
+                          <SpotifyMark className="w-4 h-4" />
+                          Push to Spotify
                         </button>
                       )}
-                      
-                      <button
-                        onClick={(e) => handleDelete(e, playlist)}
-                        className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors"
-                        title="Delete playlist"
-                      >
-                        🗑️
-                      </button>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
       </div>
@@ -386,16 +306,17 @@ const handlePushToSpotify = async (e: React.MouseEvent, playlistId: string) => {
         playlist={selectedPlaylist}
         onRemoveSong={onRemoveSongFromPlaylist}
         onPlaylistUpdate={onPlaylistUpdate}
+        onDeletePlaylist={confirmDelete}
       />
-      
+
       {/* Push to Spotify Modal */}
-        <PushPlaylistModal
+      <PushPlaylistModal
         open={isPushModalOpen}
         onOpenChange={setIsPushModalOpen}
         playlist={playlistToPushObj}
         onSuccess={handlePushSuccess}
-        onUpdatePlaylistSongs={onUpdatePlaylistSongs} 
-/>
+        onUpdatePlaylistSongs={onUpdatePlaylistSongs}
+      />
     </>
   );
 };

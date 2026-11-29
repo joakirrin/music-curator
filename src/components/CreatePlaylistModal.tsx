@@ -8,6 +8,8 @@
 
 import { useState, useEffect } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { Check } from "lucide-react";
+import { sheetBtn, sheetInput, sheetLabel } from "./sheetStyles";
 import type { Song } from "../types/song";
 import type { Playlist, CreatePlaylistInput } from "../types/playlist";
 
@@ -150,27 +152,34 @@ export function CreatePlaylistModal({
     setSelectedSongIds(new Set());
   };
 
+  const seg = (active: boolean) =>
+    `flex-1 min-h-[38px] rounded-lg px-2 text-[15px] font-semibold ${
+      active ? "bg-white text-fonea-ink shadow-[0_1px_2px_rgba(27,31,59,0.2)]" : "text-fonea-ink-2"
+    }`;
+  const selectableSongs = songs.filter((s) => s.verificationStatus !== "failed");
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed left-[50%] top-[50%] z-50 max-h-[85vh] w-[90vw] max-w-[600px] translate-x-[-50%] translate-y-[-50%] rounded-2xl bg-gray-800 p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 overflow-auto">
-          <Dialog.Title className="text-lg font-semibold text-white mb-2">
-            Create New Playlist
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-fonea-ink/55 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <Dialog.Content className="fixed z-50 inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:w-[90vw] sm:max-w-[560px] max-h-[92vh] overflow-y-auto rounded-t-[20px] sm:rounded-2xl bg-white text-fonea-ink px-4 pt-3 pb-6 sm:p-6 shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+          <div className="sm:hidden mx-auto mb-3 h-[5px] w-10 rounded-full bg-fonea-rule" aria-hidden="true" />
+          <Dialog.Title className="text-xl font-extrabold tracking-tight mb-1">
+            New playlist
           </Dialog.Title>
 
-          <Dialog.Description className="text-sm text-gray-400 mb-4">
-            ⚠️ Playlists are saved locally. Clearing browser cache will delete
-            them. Push to Spotify to backup!
+          <Dialog.Description className="text-[15px] text-fonea-ink-2 mb-4 leading-snug">
+            Playlists are saved only in this browser. Clearing the browser cache deletes them, so export to Spotify or YouTube to keep a copy.
           </Dialog.Description>
 
           <div className="space-y-4">
             {/* Playlist Name */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Playlist Name *
+              <label htmlFor="playlist-name" className={sheetLabel}>
+                Name
               </label>
               <input
+                id="playlist-name"
                 type="text"
                 value={name}
                 onChange={(e) => {
@@ -178,14 +187,12 @@ export function CreatePlaylistModal({
                   setError("");
                 }}
                 placeholder="My Awesome Playlist"
-                className="w-full px-3 py-2 rounded-xl border border-gray-500 bg-gray-700 text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className={sheetInput}
                 maxLength={100}
               />
-              <p className="text-xs text-gray-500 mt-1">
-                {name.length}/100 characters
-              </p>
+              <p className="text-xs text-fonea-ink-2 mt-1 tabular-nums">{name.length}/100 characters</p>
               {error && (
-                <p className="text-xs text-red-400 mt-1">
+                <p className="text-sm font-semibold text-fonea-magenta mt-1" role="alert">
                   {error}
                 </p>
               )}
@@ -193,147 +200,111 @@ export function CreatePlaylistModal({
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
+              <label htmlFor="playlist-description" className={sheetLabel}>
                 Description (optional)
               </label>
               <textarea
+                id="playlist-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What's this playlist about?"
                 rows={2}
-                className="w-full px-3 py-2 rounded-xl border border-gray-500 bg-gray-700 text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                className={`${sheetInput} py-2 resize-none`}
                 maxLength={300}
               />
             </div>
 
             {/* Public/Private */}
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="isPublic"
-                checked={isPublic}
-                onChange={(e) => setIsPublic(e.target.checked)}
-                className="w-4 h-4 text-emerald-600 border-gray-500 rounded focus:ring-emerald-500"
-              />
-              <label htmlFor="isPublic" className="text-sm text-gray-300">
-                Make public on Spotify (when pushed)
-              </label>
+            <div>
+              <div className="flex rounded-[10px] bg-fonea-paper p-[3px]" role="group" aria-label="Visibility">
+                <button type="button" aria-pressed={!isPublic} onClick={() => setIsPublic(false)} className={seg(!isPublic)}>
+                  Private
+                </button>
+                <button type="button" aria-pressed={isPublic} onClick={() => setIsPublic(true)} className={seg(isPublic)}>
+                  Public
+                </button>
+              </div>
+              <p className="text-xs text-fonea-ink-2 mt-1">Public applies on Spotify when you export.</p>
             </div>
 
             {/* Mode Selection */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Initial Songs
-              </label>
-              <div className="flex gap-2">
+              <span className={sheetLabel}>Initial songs</span>
+              <div className="flex rounded-[10px] bg-fonea-paper p-[3px]" role="group" aria-label="Initial songs">
                 {keepSongs.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setMode("keep")}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      mode === "keep"
-                        ? "bg-emerald-600 text-white"
-                        : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                    }`}
-                  >
-                    Keep Songs ({keepSongs.length})
+                  <button type="button" aria-pressed={mode === "keep"} onClick={() => setMode("keep")} className={seg(mode === "keep")}>
+                    Kept ({keepSongs.length})
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setMode("select")}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    mode === "select"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                  }`}
-                >
-                  Select Songs
+                <button type="button" aria-pressed={mode === "select"} onClick={() => setMode("select")} className={seg(mode === "select")}>
+                  Choose
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setMode("empty")}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    mode === "empty"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                  }`}
-                >
-                  Start Empty
+                <button type="button" aria-pressed={mode === "empty"} onClick={() => setMode("empty")} className={seg(mode === "empty")}>
+                  Empty
                 </button>
               </div>
             </div>
 
             {/* Song Selection */}
             {mode === "select" && (
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium text-gray-300">
-                    Select Songs ({selectedSongIds.size} selected)
-                  </label>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={selectAll}
-                      className="text-xs text-emerald-400 hover:text-emerald-300"
-                    >
-                      Select All
+              <div className="rounded-xl border-[1.5px] border-fonea-rule">
+                <div className="flex items-center justify-between px-2.5 py-1 border-b-[1.5px] border-fonea-rule text-sm font-semibold">
+                  <span className="tabular-nums">{selectedSongIds.size} selected</span>
+                  <span className="flex">
+                    <button type="button" onClick={selectAll} className="min-h-[40px] px-2 font-bold text-fonea-teal">
+                      Select all
                     </button>
-                    <button
-                      type="button"
-                      onClick={deselectAll}
-                      className="text-xs text-gray-400 hover:text-gray-300"
-                    >
-                      Deselect All
+                    <button type="button" onClick={deselectAll} className="min-h-[40px] px-2 font-bold text-fonea-ink-2">
+                      Clear
                     </button>
-                  </div>
+                  </span>
                 </div>
-                <div className="max-h-48 overflow-y-auto space-y-1 bg-gray-700 rounded-lg p-2">
-                  {songs
-                    .filter((s) => s.verificationStatus !== "failed")
-                    .map((song) => {
-                      const checked = selectedSongIds.has(song.id);
-                      return (
-                        <label
-                          key={song.id}
-                          className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-650 cursor-pointer"
+                <div className="max-h-56 overflow-y-auto divide-y-[1.5px] divide-fonea-paper">
+                  {selectableSongs.map((song) => {
+                    const checked = selectedSongIds.has(song.id);
+                    return (
+                      <label key={song.id} className="flex items-center gap-2.5 px-2.5 min-h-[48px] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleSong(song.id)}
+                          className="sr-only peer"
+                        />
+                        <span
+                          className={`w-6 h-6 rounded-md grid place-items-center flex-none peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[#2f5bff] ${
+                            checked ? "bg-fonea-teal text-white" : "border-2 border-fonea-rule"
+                          }`}
+                          aria-hidden="true"
                         >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleSong(song.id)}
-                            className="w-4 h-4 text-emerald-600 border-gray-500 rounded focus:ring-emerald-500"
-                          />
-                          <span className="text-sm text-white truncate">
-                            {song.title}{" "}
-                            <span className="text-gray-400">· {song.artist}</span>
-                          </span>
-                        </label>
-                      );
-                    })}
+                          {checked && <Check className="h-4 w-4" />}
+                        </span>
+                        <span className="min-w-0 text-[15px]">
+                          <b className="block font-semibold truncate">{song.title}</b>
+                          <span className="block text-[13px] text-fonea-ink-2 truncate">{song.artist}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
             )}
           </div>
 
           {/* Footer buttons */}
-          <div className="mt-6 flex justify-end gap-2">
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 text-gray-200 hover:bg-gray-600"
-              >
-                Cancel
-              </button>
-            </Dialog.Close>
+          <div className="mt-6 flex flex-col gap-2">
             <button
               type="button"
               onClick={handleCreate}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
+              className={`${sheetBtn.base} ${sheetBtn.ink}`}
               disabled={!name.trim()}
             >
-              Create Playlist
+              Create playlist
             </button>
+            <Dialog.Close asChild>
+              <button type="button" className={`${sheetBtn.base} ${sheetBtn.line}`}>
+                Cancel
+              </button>
+            </Dialog.Close>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

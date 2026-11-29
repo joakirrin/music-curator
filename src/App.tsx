@@ -944,6 +944,10 @@ const handleExportFeedback = useCallback(() => {
           playlists={playlists}
           onDeletePlaylist={deletePlaylist}
           onOpenCreatePlaylist={handleOpenCreatePlaylist}
+          onImportYouTube={() => {
+            setIsPlaylistsDrawerOpen(false);
+            setIsImportYouTubeModalOpen(true);
+          }}
           onRemoveSongFromPlaylist={handleRemoveSongFromPlaylist}
           onPlaylistUpdate={handlePlaylistUpdate}
           onMarkAsSynced={markAsSynced}
