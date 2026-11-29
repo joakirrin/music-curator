@@ -1,5 +1,5 @@
 # 🎧 Fonea — Production Roadmap v13 (Reordered)
-_Last updated: 2025-12-09_
+_Last updated: 2026-11-29_
 
 **Production Status:** Live at foneamusic.com  
 **Users:** <20 (friends & family + Reddit)  
@@ -34,6 +34,12 @@ _Last updated: 2025-12-09_
 - Progress tracking, comprehensive reporting
 - File: `src/services/youtubePlaylistService.ts`
 - **Validation:** 3 songs exported in 4.3s, 100% success rate, verified on YouTube
+
+## ✅ Smart Library Clearing System _(from v13, 2025-12-15)_
+- Session tracking with timer (`useSessionState`)
+- 10-minute undo (`useUndoClear`, `UndoIndicator`)
+- Warning before clearing the library, with Quick Save to a playlist first
+- FreshStartBanner + detection of "new session" intent in the chat
 
 ---
 
@@ -93,6 +99,8 @@ _Partial: Sync mode exists. Missing `lastSyncedAt`. Bugs: repeated syncs can dup
 - Implement Google OAuth flow (use existing YouTube auth as template)
 - Store session securely (cookies/localStorage)
 - Integrate into global auth context
+- Fix the "unverified app" flow / warning Google shows _(from v13, 2025-12-15)_
+- Google login should also grant YouTube access when available _(from v13, 2025-12-15)_
 - Update UI login button ("Sign in with Google")
 - Works with Vercel backendless approach
 - **Keep it simple:** Just Google for now, email/password later
@@ -177,6 +185,10 @@ _Product decision (2026-11-28): the "Feedback & Tools" button was removed (feedb
 - "Companion GPT" button (deprecated)
 - "Replace invalid songs" button (deprecated by resolver)
 
+**Still to review or delete _(from v13, 2025-12-15)_:**
+- Spotify Beta Request modal (hidden behind a flag in `SpotifyLoginButton.tsx`)
+- External ChatGPT copy-paste flows (the hidden "Import from ChatGPT" code)
+
 **Estimated:** 30 minutes  
 **Impact:** MEDIUM - Cleaner UI
 
@@ -206,6 +218,10 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+**Phase 0 is complete when** YouTube sync, auth fixes and Keep/Skip UX are fully stable on mobile and desktop. _(from v13, 2025-12-15)_
+
+---
+
 # ⚡ PHASE 1 — MOBILE UX POLISH (Week 3)
 **Goal:** Fonea feels native on mobile
 
@@ -219,7 +235,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 - Bottom sheets for actions
 - Larger touch targets everywhere (min 44x44px)
 - Thumb-zone optimization
-- Swipe gestures (swipe to skip?)
+- Swipe gestures (Keep/Skip swipe is specified in 1.5)
 - Pull-to-refresh where appropriate
 
 **Decision Point:** Unified responsive vs mobile-specific components?
@@ -243,8 +259,8 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-## 1.3 Card View vs Table View
-**Why:** Flexibility for different use cases
+## 1.3 Card View vs Table View (mandatory _(from v13, 2025-12-15)_)
+**Why:** Flexibility for different use cases; a denser view to see more songs without scrolling
 
 **Tasks:**
 - Implement card view mode (mobile-friendly)
@@ -278,6 +294,72 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 **Estimated:** 4-6 hours  
 **Impact:** MEDIUM - Power users love it
+
+---
+
+## 🟡 1.4b Visual Redesign (Mobile + Desktop) — part 1 shipped
+**Why:** The current look needs a proper pass before the swipe deck (1.5) is built on top of it  
+**Priority:** Before 1.5 (the swipe deck reuses these colors, button sizes and card style)
+
+**Tasks:**
+- Colors and proportions of the buttons (Keep / Skip; Pending is a state, not a button)
+- Compact song list
+- Collapsed filters (expand on demand)
+- Usable search box
+- Chat button must not cover content
+- Delete harder to tap by accident (smaller target, confirmation or menu)
+- Own app icon (`index.html` points to `/vite.svg`, which does not exist)
+- Clean `src/index.css` of leftover Vite template styles
+- Applies to mobile and desktop
+
+**Process:** 2-3 static design directions in `docs/design-proposals/` (list and swipe card at 390 px, desktop list at 1280 px); pick one, then build
+
+**Chosen direction (2026-11-29):** A, "Entrada" (`docs/design-proposals/a-entrada.html`). Each song is a concert ticket; Keep/Skip are stamped on the stub, with "Change" to undo. Navy ink shell, teal Keep, magenta Skip, yellow primary action; Archivo typeface. Also required: every verified song in the list can play its preview by tapping its cover (no progress bar needed in the list). The play button over the cover is translucent ("liquid glass") so the cover stays visible. Keep the original Fonea logo (disc and tonearm) in the new palette. Also designed in the same file: saved playlists, create playlist, import from YouTube, open a playlist, library options, and "Delete all songs" (confirmation, quick save of kept songs, 10-minute undo). A later pass added every remaining current feature: Spotify sign-in/out, YouTube connect, Guide, New session, filters (round, decision, verification), bulk Re-verify, song detail (edit fields, listen on Spotify/Apple Music/YouTube/Tidal, MusicBrainz, add to playlist, note, Mark as resolved, delete), export to Spotify and to YouTube (add new / replace / new), export results with Retry failed, playlist options (open, delete), chat (clear history, cancel verification), empty state, and Restore songs. The proposal ends with an inventory table mapping each current feature to its place; the redesign must not drop any of them. B and C stay in the folder as references.
+
+### ✅ Part 1 — in production (2026-11-29, PR #64)
+- New palette, Archivo font (self-hosted), original logo in the new colours, own favicon; Vite template CSS and unused `App.css` removed
+- Song rows are compact tickets: cover with a glass play button and a progress ring while the preview plays; title, artist, status, year, reason; Keep/Skip stub, then a stamp with "Change"
+- **Per-song note on the row:** "Add note" (or the note itself) under the reason opens the editor right under the song. This is a core Fonea feature: it must stay visible, not hidden in the details
+- **Pending is no longer a button:** Keep/Skip only; tapping the active one or "Change" clears the decision. Filter label "Not decided"
+- Song details behind the row's "more" button: edit fields, listen on platforms, MusicBrainz, add to playlist, mark as resolved, Delete
+- Phones: filters folded behind "Filters"; menu with accounts, playlists, import, guide, new session, Delete all; bottom bar with Chat and Create playlist; Refine next to the progress count
+- Desktop: restyled toolbar and session bar; from 768 px the open chat sits beside the list instead of covering it
+- The guide no longer pops up by itself on first visit (still in Guide / menu)
+
+### ⬜ Part 2 — next
+- Restyle in the new look: playlists drawer and playlist detail, create playlist, add to playlist, export to Spotify / YouTube and their results, import from YouTube, clear-library warning, undo banner, chat panel, empty state, guide, song details panel
+- Follow the screens and the inventory table in `a-entrada.html`; no feature may be dropped
+
+**Estimated:** part 2 not estimated yet
+
+---
+
+## 1.5 Swipe to Keep/Skip (Mobile)
+**Why:** Deciding song by song should feel as quick as Tinder or Bumble  
+**Requested:** 2026-11-28  
+**Depends on:** 1.4b (visual redesign)
+
+**Requirements (mobile version only):**
+- The swipe deck opens automatically when the chat finishes verifying the songs, including automatic replacements, and closes the chat if it is open. If verification is cancelled, it does not open by itself.
+- A "Swipe remaining songs" button continues with the songs that have neither Keep nor Skip.
+- Only pending songs with status `verified` enter the deck; `unverified` and `failed` do not. If a song becomes `verified` through Re-verify, it is included among the remaining ones.
+- "Refine with Feedback" stays as it is: it only sends `verified` songs.
+- Card shows cover, title, artist and the reason for the recommendation.
+- Listen to the preview from the card (with an alternative link when there is no preview); audio stops when the card changes or the deck closes.
+- Keep/Skip buttons in addition to the swipe gesture; "decide later", undo and a counter.
+- Closing the deck does not lose decisions already made.
+- Optional note per song, reusing the existing `userFeedback` field (the same note the list row shows since 1.4b part 1).
+- No conflict with page scroll or with the browser back gesture.
+- Final summary screen to ask for more recommendations or create a playlist.
+- Test on a real iPhone (Chrome and Safari).
+
+**Note:** During testing, recommendation rounds stay small (5 songs today); raising to 20 comes later.
+
+**Technical note:** `framer-motion` is already a dependency and supports drag gestures
+
+---
+
+**Phase 1 is complete when** people can navigate, decide and export without needing the chat or the guide. _(from v13, 2025-12-15)_
 
 ---
 
@@ -322,7 +404,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 - Add songs to playlist
 - Remove songs from playlist
 - Reorder songs (drag & drop)
-- Edit playlist name/description
+- Edit playlist name/description (renaming is missing today _(from v13, 2025-12-15)_)
 - Bulk add/remove operations
 - Undo/redo support
 - Auto-save
@@ -348,8 +430,10 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-## 2.4 Guided Onboarding System
-**Why:** Replace SupaDemo with internal solution
+## 2.4 Guided Onboarding System — ⛔ not planned
+**Decision _(from v13, 2025-12-15)_:** no guided walkthrough. Intuitive UX is a hard requirement instead: every critical flow (chat → keep/skip → playlist) must be discoverable on first use. The automatic guide pop-up was removed in 1.4b part 1. The plan below is kept only for reference.
+
+**Why (original):** Replace SupaDemo with internal solution
 
 **Tasks:**
 - JSON-based guide definition
@@ -477,6 +561,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 ---
 
 ## 5.1 Backend Foundation (When Needed)
+_Activate only when playlist length, cross-device sync or monetization need persistent storage; Supabase is the preferred option. _(from v13, 2025-12-15)__
 **Tasks:**
 - Set up Supabase project
 - Database schema design
@@ -503,6 +588,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 ---
 
 ## 5.3 Stats Engine (like stats.fm)
+_Local metadata only: no real-time analysis and no third-party dashboards. _(from v13, 2025-12-15)__
 **Metrics:**
 - BPM distribution
 - Energy, valence
@@ -523,6 +609,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 ---
 
 # 🟫 PHASE 6 — MONETIZATION (Future)
+_No limits, rate limits or premium features ship before the backend and user accounts are live. _(from v13, 2025-12-15)__
 
 ## 6.1 Define Free vs Premium Tiers
 
@@ -670,6 +757,16 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+## 7.6 "Tinder for Songs" Mode (no typing) _(from v13, 2025-12-15)_
+Builds on the swipe deck (1.5):
+- Mood buttons: chilling, driving, party, coffee, rainy afternoon
+- Energy selector: positive, melancholic, romantic, energetic
+- Genre filters: rock, hip hop, alt, psychedelic, experimental
+- Swipe to keep/skip; feedback sent automatically every 5 songs
+- Full-screen mobile interaction, no typing required
+
+---
+
 # 🟦 PHASE 8 — SOCIAL & COLLABORATION (Future)
 
 ## 8.1 Playlist Collaboration
@@ -737,11 +834,13 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
   - Literally wrap web app
   - Simpler but less native feel
 
-**Decision:** React Native + Expo likely best
+**Decision (superseded):** React Native + Expo likely best
+
+**Decision _(from v13, 2025-12-15)_:** wrap the current web app as an APK/IPA (Capacitor-style). No native app, no native features and no offline mode for now; 9.2 is deferred.
 
 ---
 
-## 9.2 Native Mobile Features
+## 9.2 Native Mobile Features — deferred (see 9.1)
 **Features:**
 - Offline mode (cached playlists)
 - Push notifications (recommendations, updates)
@@ -775,6 +874,8 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 8. **Toolbar Redesign** → 1-2 days
 9. **Card/Table View Toggle** → 1-2 days
 10. **Keyboard Shortcuts** → 4-6 hours
+- **Visual Redesign, mobile + desktop** (1.4b, before 1.5) → part 1 ✅ in production (PR #64); part 2 next
+- **Swipe to Keep/Skip on mobile** (1.5) → not estimated yet
 
 **Total:** 1 week full-time
 
@@ -784,7 +885,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 11. **Duplicates Management** → 1 week
 12. **Playlist Editing Improvements** → 1 week
 13. **Bulk Operations** → 3-4 days
-14. **Guided Onboarding** → 1 week
+14. ~~Guided Onboarding~~ → not planned (see 2.4); intuitive first-use UX instead
 
 **Total:** 3-4 weeks
 
@@ -818,7 +919,24 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+# 📋 NEW TASKS (unassigned) _(from v13, 2025-12-15)_
+- MusicBrainz / iTunes rate-limit fallback
+- Compress long GPT conversations
+- Auto-save mode for new sessions
+- Edge-case tracker, reviewed in small batches
+
+---
+
 # 🎯 KEY DECISIONS & RATIONALE
+
+## Standing decisions _(from v13, 2025-12-15)_
+- GPT-5 is the active model: do not downgrade
+- Companion GPT is deprecated
+- No native app for now: web-app wrapper only (see 9.1)
+- Backend comes as soon as it is needed, not before
+- Expect long playlists rather than large libraries
+- Monetization starts after the backend
+- Guided onboarding is not planned; intuitive UX is mandatory (see 2.4)
 
 ## Why This Order?
 
@@ -918,7 +1036,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-**Last Updated:** December 9, 2025  
-**Current Focus:** YouTube Integration - Chunk 5 (Import Service)  
+**Last Updated:** November 29, 2026  
+**Current Focus:** Visual redesign part 2 (1.4b), then the swipe deck (1.5)  
 **Next Review:** After Phase 0 completion (~2 weeks)  
 **Status:** Production (foneamusic.com) - <20 users - Growth mode
