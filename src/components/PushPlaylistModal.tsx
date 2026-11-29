@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import type { Playlist } from '@/types/playlist';
 import type { Song } from '@/types/song';
 import { FoneaLogo } from './FoneaLogo';
+import { FoneaSheet, SpotifyMark, StatTiles } from './FoneaSheet';
+import { sheetBtn, sheetInput, sheetLabel } from './sheetStyles';
 // MODIFIED: Import the new types and components
 import { pushPlaylistToSpotify } from '@/services/spotifyPlaylistService';
 import type { ExtendedPushResult } from '@/services/export/spotifyExportVerification';
@@ -120,237 +122,155 @@ export const PushPlaylistModal = ({
   if (!open || !playlist) return null;
 
   const previewDescription = formatPlaylistDescription(description);
+  const busy = stage === 'pushing';
+  const titles: Record<Stage, string> = {
+    confirm: 'Export to Spotify',
+    pushing: 'Exporting to Spotify',
+    success: 'Exported to Spotify',
+    error: 'Export failed',
+  };
 
   return (
     <>
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4"
-        onClick={stage === 'confirm' || stage === 'success' || stage === 'error' ? handleClose : undefined}
+      <FoneaSheet
+        z="z-[70]"
+        title={titles[stage]}
+        onClose={handleClose}
+        closeDisabled={busy}
+        dismissible={!busy}
       >
-        {/* Modal */}
-        <div
-          className="bg-gray-800 border border-gray-600 rounded-xl shadow-2xl w-full max-w-md flex flex-col"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="px-6 py-4 bg-gray-900 border-b border-gray-700 flex items-center justify-between flex-shrink-0">
-            <h2 className="text-lg font-bold text-white">
-              {stage === 'confirm' && 'Export to Spotify'}
-              {stage === 'pushing' && 'Exporting to Spotify...'}
-              {stage === 'success' && '✅ Playlist Exported'}
-              {stage === 'error' && '❌ Error'}
-            </h2>
-            {(stage === 'confirm' || stage === 'error') && (
+        {/* Confirm Stage */}
+        {stage === 'confirm' && (
+          <div>
+            <p className="text-[15px] text-fonea-ink-2 mb-3">
+              Creates "{playlist.name}" in your Spotify account, or updates it if it's already there.
+            </p>
+
+            <StatTiles
+              items={[
+                { value: playlist.songs.length, label: 'songs' },
+                { value: songsWithDirectLink.length, label: 'found directly' },
+                { value: songsToBeSearched, label: 'to search' },
+              ]}
+            />
+
+            <label htmlFor="description" className={sheetLabel}>
+              Description (optional)
+            </label>
+            <textarea
+              id="description"
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={`${sheetInput} py-2 resize-none`}
+              placeholder="My favorite tracks for beach days..."
+            />
+
+            <p className={`${sheetLabel} mt-3`}>Preview</p>
+            <div className="rounded-[10px] bg-fonea-paper p-3 text-sm text-fonea-ink-2 whitespace-pre-wrap">
+              {previewDescription}
+            </div>
+            {FEATURES.BRANDING_ON_EXPORT.enabled && !FEATURES.BRANDING_ON_EXPORT.removable && (
+              <p className="text-xs text-fonea-ink-2 text-center mt-2">
+                Branding can be removed with Premium (coming soon)
+              </p>
+            )}
+
+            {songsToBeSearched > 0 && (
+              <p className="text-[13px] text-fonea-ink-2 mt-3 leading-snug">
+                The {songsToBeSearched} song{songsToBeSearched !== 1 ? 's' : ''} without a direct link will be found with a smart search. This may take a moment.
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-col gap-2">
               <button
-                onClick={handleClose}
-                className="p-2 rounded-lg hover:bg-gray-700 text-gray-400 hover:text-white transition-colors"
-                title="Close"
+                type="button"
+                onClick={handlePush}
+                disabled={playlist.songs.length === 0}
+                className={`${sheetBtn.base} ${sheetBtn.spotify}`}
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <SpotifyMark />
+                Export to Spotify
               </button>
-            )}
+              <button type="button" onClick={handleClose} className={`${sheetBtn.base} ${sheetBtn.line}`}>
+                Cancel
+              </button>
+            </div>
           </div>
+        )}
 
-          {/* Content */}
-          <div className="px-6 py-6 flex-1 overflow-y-auto">
-            
-            {/* Confirm Stage */}
-            {stage === 'confirm' && (
-              <div className="space-y-4">
-                <p className="text-white text-lg font-medium">
-                  "{playlist.name}"
-                </p>
+        {/* Pushing Stage */}
+        {stage === 'pushing' && (
+          <div className="py-4" role="status">
+            <div className="flex justify-center mb-4">
+              <FoneaLogo variant="icon" className="h-16 w-16 text-fonea-ink animate-bounce motion-reduce:animate-none" />
+            </div>
+            <p className="text-center font-bold text-lg mb-1">Exporting your playlist...</p>
+            <p className="text-center text-sm text-fonea-ink-2 mb-4">{progressMessage || 'Initializing...'}</p>
+            <div className="h-2 rounded-full bg-fonea-paper overflow-hidden">
+              <div
+                className="h-full bg-fonea-teal transition-all duration-300 ease-out"
+                style={{ width: `${_progress}%` }}
+              />
+            </div>
+          </div>
+        )}
 
-                {/* Description Input */}
-                <div className="space-y-2">
-                  <label htmlFor="description" className="text-sm font-medium text-gray-300">
-                    Description (optional)
-                  </label>
-                  <textarea
-                    id="description"
-                    rows={3}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="w-full p-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                    placeholder="My favorite tracks for beach days..."
-                  />
-                </div>
-
-                {/* Branding Preview */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">
-                    Preview
-                  </label>
-                  <div className="p-3 bg-gray-900 rounded-lg border border-gray-700 text-sm text-gray-400 whitespace-pre-wrap">
-                    {previewDescription}
-                  </div>
-                  {FEATURES.BRANDING_ON_EXPORT.enabled && !FEATURES.BRANDING_ON_EXPORT.removable && (
-                    <p className="text-xs text-gray-500 text-center">
-                      ℹ️ Branding can be removed with Premium (coming soon)
-                    </p>
-                  )}
-                </div>
-
-                {/* Export Summary */}
-                <div className="p-4 bg-gray-700 rounded-lg space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-300">Total songs:</span>
-                    <span className="text-white font-medium">{playlist.songs.length}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-300">Found directly (Tier 1):</span>
-                    <span className="text-emerald-400 font-medium">
-                      {songsWithDirectLink.length}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-300">To be searched (Tier 2/3):</span>
-                    <span className="text-orange-400 font-medium">
-                      {songsToBeSearched}
-                    </span>
-                  </div>
-                </div>
-
-                {songsToBeSearched > 0 && (
-                  <div className="p-3 bg-blue-900/20 border border-blue-700/50 rounded-lg">
-                    <p className="text-xs text-blue-300">
-                      ℹ️ The {songsToBeSearched} song{songsToBeSearched !== 1 ? 's' : ''} will be found using a smart search. This may take a moment.
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex gap-3 mt-6">
-                  <button
-                    onClick={handleClose}
-                    className="flex-1 px-4 py-3 rounded-lg bg-gray-700 text-white hover:bg-gray-600 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handlePush}
-                    disabled={playlist.songs.length === 0}
-                    className="flex-1 px-4 py-3 rounded-lg bg-[#1DB954] text-white hover:bg-[#1ed760] disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors font-medium inline-flex items-center justify-center gap-2"
-                  >
-                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                      <path d="M12 0a12 12 0 100 24 12 12 0 000-24Zm5.2 16.7a.9.9 0 01-1.2.3c-3.2-2-7.6-2.5-12.3-1.3a.9.9 0 01-.4-1.7c5.1-1.3 10.2-.7 13.9 1.6a.9.9 0 01.4 1.1Zm1.7-3.6a1 1 0 01-1.3.3c-3.7-2.3-9.3-3-13.5-1.6a1 1 0 11-.6-1.9c4.9-1.5 11.2-.7 15.5 2a1 1 0 01-.1 1.2Zm.1-3.8c-4.3-2.6-11.4-2.8-15.8-1.5a1.2 1.2 0 11-.7-2.2c5.1-1.5 13-1.2 18 1.8a1.2 1.2 0 01-1.3 2Z" />
-                    </svg>
-                    <span>Export to Spotify</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Pushing Stage */}
-            {stage === 'pushing' && (
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="flex justify-center mb-4">
-                    <FoneaLogo variant="icon" className="h-16 w-16 text-emerald-400 animate-bounce" />
-                  </div>
-                  <p className="text-white text-lg font-medium mb-2">
-                    Exporting your playlist...
-                  </p>
-                  <p className="text-gray-400 text-sm">
-                    {progressMessage || 'Initializing...'}
-                  </p>
-                </div>
-
-                {/* Progress bar */}
-                <div className="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
-                  <div 
-                    className="bg-emerald-500 h-full transition-all duration-300 ease-out"
-                    style={{ width: `${_progress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Success Stage */}
-            {stage === 'success' && result && !showResultsModal && (
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="flex justify-center mb-4">
-                    <FoneaLogo variant="icon" className="h-16 w-16 text-emerald-400" />
-                  </div>
-                  <p className="text-white text-xl font-bold mb-2">
-                    Export Successful!
-                  </p>
-                  <p className="text-gray-400 text-sm">
-                    "{playlist.name}" is now on Spotify
-                  </p>
-                </div>
-
-                {result.playlistUrl && (
-                  <a
-                    href={result.playlistUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full px-4 py-3 rounded-lg bg-[#1DB954] text-white text-center font-medium hover:bg-[#1ed760] transition-colors inline-flex items-center justify-center gap-2"
-                  >
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                      <path d="M12 0a12 12 0 100 24 12 12 0 000-24Zm5.2 16.7a.9.9 0 01-1.2.3c-3.2-2-7.6-2.5-12.3-1.3a.9.9 0 01-.4-1.7c5.1-1.3 10.2-.7 13.9 1.6a.9.9 0 01.4 1.1Zm1.7-3.6a1 1 0 01-1.3.3c-3.7-2.3-9.3-3-13.5-1.6a1 1 0 11-.6-1.9c4.9-1.5 11.2-.7 15.5 2a1 1 0 01-.1 1.2Zm.1-3.8c-4.3-2.6-11.4-2.8-15.8-1.5a1.2 1.2 0 11-.7-2.2c5.1-1.5 13-1.2 18 1.8a1.2 1.2 0 01-1.3 2Z" />
-                    </svg>
-                    <span>Open in Spotify</span>
-                  </a>
-                )}
-
-                <button
-                  onClick={handleClose}
-                  className="w-full px-4 py-3 rounded-lg bg-gray-700 text-white hover:bg-gray-600 transition-colors font-medium"
+        {/* Success Stage */}
+        {stage === 'success' && result && !showResultsModal && (
+          <div>
+            <p className="text-[15px] text-fonea-ink-2 mb-4">"{playlist.name}" is now on Spotify.</p>
+            <div className="flex flex-col gap-2">
+              {result.playlistUrl && (
+                <a
+                  href={result.playlistUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${sheetBtn.base} ${sheetBtn.spotify}`}
                 >
-                  Close
-                </button>
-              </div>
-            )}
-
-            {/* Error Stage */}
-            {stage === 'error' && result && (
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="text-5xl mb-4">😞</div>
-                  <p className="text-white text-lg font-medium mb-2">
-                    Something went wrong
-                  </p>
-                  <p className="text-gray-400 text-sm">
-                    {result.error || 'Failed to push playlist to Spotify'}
-                  </p>
-                </div>
-                <div className="p-4 bg-red-900/20 border border-red-700/50 rounded-lg">
-                  <p className="text-xs text-red-400">
-                    {result.error?.includes('Not logged in') 
-                      ? '🔐 Please sign in to Spotify and try again.'
-                      : result.error?.includes('No songs could be found')
-                      ? '🔍 No songs could be found on Spotify, even with smart search.'
-                      : '💡 Try again or check your internet connection.'}
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    onClick={handleClose}
-                    className="flex-1 px-4 py-3 rounded-lg bg-gray-700 text-white hover:bg-gray-600 transition-colors"
-                  >
-                    Close
-                  </button>
-                  <button
-                    onClick={() => {
-                      setStage('confirm');
-                      setResult(null);
-                    }}
-                    className="flex-1 px-4 py-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
-                  >
-                    Try Again
-                  </button>
-                </div>
-              </div>
-            )}
+                  <SpotifyMark />
+                  Open in Spotify
+                </a>
+              )}
+              <button type="button" onClick={handleClose} className={`${sheetBtn.base} ${sheetBtn.line}`}>
+                Close
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
+        )}
 
-      {/* NEW: Export Results Modal */}
+        {/* Error Stage */}
+        {stage === 'error' && result && (
+          <div>
+            <p className="font-bold mb-1">Something went wrong</p>
+            <p className="text-[15px] text-fonea-ink-2 mb-3">{result.error || 'Failed to push playlist to Spotify'}</p>
+            <div className="rounded-[10px] bg-fonea-magenta-tint p-3 text-sm text-fonea-magenta font-semibold mb-4">
+              {result.error?.includes('Not logged in')
+                ? 'Please sign in to Spotify and try again.'
+                : result.error?.includes('No songs could be found')
+                ? 'No songs could be found on Spotify, even with smart search.'
+                : 'Try again or check your internet connection.'}
+            </div>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setStage('confirm');
+                  setResult(null);
+                }}
+                className={`${sheetBtn.base} ${sheetBtn.ink}`}
+              >
+                Try again
+              </button>
+              <button type="button" onClick={handleClose} className={`${sheetBtn.base} ${sheetBtn.line}`}>
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </FoneaSheet>
+
+      {/* Export Results Modal */}
       {showResultsModal && verificationResult && (
         <ExportResultsModal
           isOpen={showResultsModal}
