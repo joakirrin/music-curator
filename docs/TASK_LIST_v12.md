@@ -35,6 +35,12 @@ _Last updated: 2026-11-29_
 - File: `src/services/youtubePlaylistService.ts`
 - **Validation:** 3 songs exported in 4.3s, 100% success rate, verified on YouTube
 
+## ✅ Smart Library Clearing System _(from v13, 2025-12-15)_
+- Session tracking with timer (`useSessionState`)
+- 10-minute undo (`useUndoClear`, `UndoIndicator`)
+- Warning before clearing the library, with Quick Save to a playlist first
+- FreshStartBanner + detection of "new session" intent in the chat
+
 ---
 
 # 🔥 PHASE 0 — IMMEDIATE PRIORITIES (1-2 Weeks)
@@ -93,6 +99,8 @@ _Partial: Sync mode exists. Missing `lastSyncedAt`. Bugs: repeated syncs can dup
 - Implement Google OAuth flow (use existing YouTube auth as template)
 - Store session securely (cookies/localStorage)
 - Integrate into global auth context
+- Fix the "unverified app" flow / warning Google shows _(from v13, 2025-12-15)_
+- Google login should also grant YouTube access when available _(from v13, 2025-12-15)_
 - Update UI login button ("Sign in with Google")
 - Works with Vercel backendless approach
 - **Keep it simple:** Just Google for now, email/password later
@@ -177,6 +185,10 @@ _Product decision (2026-11-28): the "Feedback & Tools" button was removed (feedb
 - "Companion GPT" button (deprecated)
 - "Replace invalid songs" button (deprecated by resolver)
 
+**Still to review or delete _(from v13, 2025-12-15)_:**
+- Spotify Beta Request modal (hidden behind a flag in `SpotifyLoginButton.tsx`)
+- External ChatGPT copy-paste flows (the hidden "Import from ChatGPT" code)
+
 **Estimated:** 30 minutes  
 **Impact:** MEDIUM - Cleaner UI
 
@@ -203,6 +215,10 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 **Estimated:** 1-2 hours  
 **Impact:** HIGH - Understand user behavior, track growth
+
+---
+
+**Phase 0 is complete when** YouTube sync, auth fixes and Keep/Skip UX are fully stable on mobile and desktop. _(from v13, 2025-12-15)_
 
 ---
 
@@ -243,8 +259,8 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-## 1.3 Card View vs Table View
-**Why:** Flexibility for different use cases
+## 1.3 Card View vs Table View (mandatory _(from v13, 2025-12-15)_)
+**Why:** Flexibility for different use cases; a denser view to see more songs without scrolling
 
 **Tasks:**
 - Implement card view mode (mobile-friendly)
@@ -343,6 +359,10 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+**Phase 1 is complete when** people can navigate, decide and export without needing the chat or the guide. _(from v13, 2025-12-15)_
+
+---
+
 # 🟨 PHASE 2 — QUALITY & POLISH (Week 4+)
 
 ## 2.1 Duplicates Management
@@ -384,7 +404,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 - Add songs to playlist
 - Remove songs from playlist
 - Reorder songs (drag & drop)
-- Edit playlist name/description
+- Edit playlist name/description (renaming is missing today _(from v13, 2025-12-15)_)
 - Bulk add/remove operations
 - Undo/redo support
 - Auto-save
@@ -410,8 +430,10 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-## 2.4 Guided Onboarding System
-**Why:** Replace SupaDemo with internal solution
+## 2.4 Guided Onboarding System — ⛔ not planned
+**Decision _(from v13, 2025-12-15)_:** no guided walkthrough. Intuitive UX is a hard requirement instead: every critical flow (chat → keep/skip → playlist) must be discoverable on first use. The automatic guide pop-up was removed in 1.4b part 1. The plan below is kept only for reference.
+
+**Why (original):** Replace SupaDemo with internal solution
 
 **Tasks:**
 - JSON-based guide definition
@@ -539,6 +561,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 ---
 
 ## 5.1 Backend Foundation (When Needed)
+_Activate only when playlist length, cross-device sync or monetization need persistent storage; Supabase is the preferred option. _(from v13, 2025-12-15)__
 **Tasks:**
 - Set up Supabase project
 - Database schema design
@@ -565,6 +588,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 ---
 
 ## 5.3 Stats Engine (like stats.fm)
+_Local metadata only: no real-time analysis and no third-party dashboards. _(from v13, 2025-12-15)__
 **Metrics:**
 - BPM distribution
 - Energy, valence
@@ -585,6 +609,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 ---
 
 # 🟫 PHASE 6 — MONETIZATION (Future)
+_No limits, rate limits or premium features ship before the backend and user accounts are live. _(from v13, 2025-12-15)__
 
 ## 6.1 Define Free vs Premium Tiers
 
@@ -732,6 +757,16 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+## 7.6 "Tinder for Songs" Mode (no typing) _(from v13, 2025-12-15)_
+Builds on the swipe deck (1.5):
+- Mood buttons: chilling, driving, party, coffee, rainy afternoon
+- Energy selector: positive, melancholic, romantic, energetic
+- Genre filters: rock, hip hop, alt, psychedelic, experimental
+- Swipe to keep/skip; feedback sent automatically every 5 songs
+- Full-screen mobile interaction, no typing required
+
+---
+
 # 🟦 PHASE 8 — SOCIAL & COLLABORATION (Future)
 
 ## 8.1 Playlist Collaboration
@@ -799,11 +834,13 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
   - Literally wrap web app
   - Simpler but less native feel
 
-**Decision:** React Native + Expo likely best
+**Decision (superseded):** React Native + Expo likely best
+
+**Decision _(from v13, 2025-12-15)_:** wrap the current web app as an APK/IPA (Capacitor-style). No native app, no native features and no offline mode for now; 9.2 is deferred.
 
 ---
 
-## 9.2 Native Mobile Features
+## 9.2 Native Mobile Features — deferred (see 9.1)
 **Features:**
 - Offline mode (cached playlists)
 - Push notifications (recommendations, updates)
@@ -848,7 +885,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 11. **Duplicates Management** → 1 week
 12. **Playlist Editing Improvements** → 1 week
 13. **Bulk Operations** → 3-4 days
-14. **Guided Onboarding** → 1 week (the automatic guide pop-up was removed in 1.4b; new onboarding must not interrupt)
+14. ~~Guided Onboarding~~ → not planned (see 2.4); intuitive first-use UX instead
 
 **Total:** 3-4 weeks
 
@@ -882,7 +919,24 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
+# 📋 NEW TASKS (unassigned) _(from v13, 2025-12-15)_
+- MusicBrainz / iTunes rate-limit fallback
+- Compress long GPT conversations
+- Auto-save mode for new sessions
+- Edge-case tracker, reviewed in small batches
+
+---
+
 # 🎯 KEY DECISIONS & RATIONALE
+
+## Standing decisions _(from v13, 2025-12-15)_
+- GPT-5 is the active model: do not downgrade
+- Companion GPT is deprecated
+- No native app for now: web-app wrapper only (see 9.1)
+- Backend comes as soon as it is needed, not before
+- Expect long playlists rather than large libraries
+- Monetization starts after the backend
+- Guided onboarding is not planned; intuitive UX is mandatory (see 2.4)
 
 ## Why This Order?
 
