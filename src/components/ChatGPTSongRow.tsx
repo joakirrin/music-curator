@@ -2,6 +2,8 @@
 // ✅ ENHANCED: Now includes Apple Music preview player and on-demand platform link resolution
 
 import { useState } from "react";
+import { AlertTriangle, Check, Music, MoreVertical, Pause, Pencil, Play, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { useAudio } from "@/contexts/AudioContext";
 import type { Song } from "../types/song";
 import type { Playlist } from "../types/playlist";
 import { formatDistanceToNow } from "date-fns";
@@ -119,6 +121,16 @@ export const ChatGPTSongRow = ({
     onUpdate({ ...song, [key]: value });
 
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  // Full details (edit fields, platform links, note, delete) open from the "more" button
+  const [showDetails, setShowDetails] = useState(false);
+  // Per-song feedback for the next round, edited right under the row
+  const [showNote, setShowNote] = useState(false);
+  const { isPlaying, toggle, currentTime, duration } = useAudio();
+  const playing = isPlaying(song.id);
+  // Preview progress drawn as a ring around the play button
+  const RING_R = 18;
+  const RING_C = 2 * Math.PI * RING_R;
+  const progress = playing && duration > 0 ? Math.min(currentTime / duration, 1) : 0;
   
   // 🆕 NEW STATE: Platform link loading states
   const [platformLinkStates, setPlatformLinkStates] = useState<Record<PlatformType, PlatformLinkState>>({
@@ -147,8 +159,7 @@ export const ChatGPTSongRow = ({
   const handleDecision = (next: Decision) => {
     if (next === (song.feedback ?? "pending")) return;
     set("feedback", next);
-    const name = { keep: "Keep", skip: "Skip", pending: "Pending" }[next];
-    toast.success(`Marked as ${name}`, { duration: 1500 });
+    toast.success(next === "pending" ? "Decision cleared" : `Marked as ${next === "keep" ? "Keep" : "Skip"}`, { duration: 1500 });
   };
 
   const getVerificationSourceLabel = (source?: string) => {
@@ -263,178 +274,239 @@ const getPlatformUrl = (platform: PlatformType): string => {
     song.overallSyncStatus === 'partial_success' ? 'partial-export' :
     '';
 
+  const status = song.verificationStatus;
+  const needsReview = status === "unverified" || status === "failed";
+  const decision = song.feedback ?? "pending";
+  const statusLine =
+    status === "verified" ? (
+      <span className="inline-flex items-center gap-1 font-semibold text-fonea-teal">
+        <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+        Verified
+      </span>
+    ) : status === "checking" ? (
+      <span className="font-semibold text-fonea-ink-2">Checking…</span>
+    ) : status === "failed" ? (
+      <span className="inline-flex items-center gap-1 font-semibold text-fonea-magenta">
+        <X className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+        Not found
+      </span>
+    ) : status === "unverified" ? (
+      <span className="inline-flex items-center gap-1 font-semibold text-fonea-warn">
+        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+        Not verified
+      </span>
+    ) : null;
+
   return (
-    <div id={`song-${song.id}`} className={`container mx-auto px-4 py-4 border-b border-gray-700 bg-gray-700 hover:bg-gray-650 transition-colors overflow-hidden ${syncStatusClassName}`}>
-      {/* TOP META ROW */}
-      <div className="flex items-center gap-2 mb-3 flex-wrap">
-        {/* Sync Status Indicator */}
-        {song.overallSyncStatus && (
-          <div className="sync-indicator relative">
-            {getSyncStatusIndicator(song)}
-            {getSyncDetailsTooltip(song)}
-          </div>
-        )}
-        
-        {/* Verification Status */}
-        {song.verificationStatus && (
-          <span
-            className={`px-2 py-1 rounded-full text-xs font-medium border ${
-              song.verificationStatus === "verified"
-                ? "bg-emerald-600 text-white border-emerald-500"
-                : song.verificationStatus === "checking"
-                ? "bg-gray-500 text-white border-gray-400"
-                : song.verificationStatus === "failed"
-                ? "bg-red-700 text-white border-red-600"
-                : "bg-orange-500 text-white border-orange-400"
-            }`}
-          >
-            {song.verificationStatus === "verified" && (
-              <>
-                ✓ Verified
-                {song.verificationSource && (
-                  <span className="ml-1 opacity-75">
-                    ({getVerificationSourceLabel(song.verificationSource)})
-                  </span>
-                )}
-              </>
+    <div id={`song-${song.id}`} className={`container mx-auto px-3 sm:px-4 py-1 ${syncStatusClassName}`}>
+      {/* Ticket: song on the left, decision stub on the right */}
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto] rounded-xl bg-fonea-stock shadow-[0_1px_2px_rgba(27,31,59,0.12)]">
+        <div className="relative flex min-w-0 items-center gap-3 p-2.5 pr-10">
+          {/* Cover; tapping it plays the preview */}
+          <div className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-md ${song.previewUrl && !song.albumArtUrl ? "bg-gradient-to-br from-fonea-ink-3 to-fonea-ink-2" : "bg-fonea-paper"}`}>
+            {song.albumArtUrl ? (
+              <img src={song.albumArtUrl} alt="" className="h-full w-full object-cover" />
+            ) : (
+              !song.previewUrl && <Music className="absolute inset-0 m-auto h-6 w-6 text-fonea-ink-2" aria-hidden="true" />
             )}
-            {song.verificationStatus === "checking" && "🔄 Checking..."}
-            {song.verificationStatus === "failed" && "✗ Failed"}
-            {song.verificationStatus === "unverified" && "⚠️ Unverified"}
-          </span>
-        )}
-        {(song.verificationStatus === "unverified" || song.verificationStatus === "failed") && (
-          <button
-            onClick={onReverify}
-            className="px-2 py-1 rounded-full text-xs font-medium border border-gray-500 text-gray-200 hover:bg-gray-700"
-          >
-            ↻ Re-verify
-          </button>
-        )}
+            {playing && (
+              <svg className="pointer-events-none absolute inset-0 m-auto h-11 w-11 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r={RING_R} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="3" />
+                <circle cx="22" cy="22" r={RING_R} fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round"
+                  strokeDasharray={RING_C} strokeDashoffset={RING_C * (1 - progress)} />
+              </svg>
+            )}
+            {song.previewUrl && (
+              <button
+                type="button"
+                onClick={() => toggle(song.id, song.previewUrl!)}
+                aria-label={`${playing ? "Pause" : "Play"} preview of ${song.title}`}
+                aria-pressed={playing}
+                className={`glass-play absolute inset-0 m-auto grid h-8 w-8 place-items-center rounded-full ${playing ? "is-playing" : ""}`}
+              >
+                {playing ? <Pause className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" /> : <Play className="h-3.5 w-3.5 translate-x-px" fill="currentColor" aria-hidden="true" />}
+              </button>
+            )}
+            {playing && <span className="pointer-events-none absolute inset-0 rounded-md ring-[3px] ring-inset ring-fonea-teal" />}
+          </div>
 
-        {/* Round */}
-        {song.round && (
-          <span className="px-2 py-1 rounded-full text-xs font-medium bg-emerald-900 text-emerald-300 border border-emerald-700">
-            Round {song.round}
-          </span>
-        )}
-
-        <div className="flex items-center gap-3 ml-auto">
-          {song.addedAt && (
-            <span className="text-xs text-gray-400">
-              Added {formatTimestamp(song.addedAt)}
-            </span>
-          )}
+          <div className="min-w-0 flex-1">
+            <p className={`truncate text-base font-bold leading-tight ${decision === "skip" ? "text-fonea-ink-2" : "text-fonea-ink"}`}>{song.title}</p>
+            <p className="truncate text-sm text-fonea-ink-2">{song.artist}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-fonea-ink-2">
+              {statusLine}
+              {song.year && <span className="tabular-nums">{song.year}</span>}
+              {song.round && <span className="hidden tabular-nums sm:inline">Round {song.round}</span>}
+            </p>
+            {song.comments && <p className="mt-0.5 truncate text-[13px] text-fonea-ink-2">{song.comments}</p>}
+            <button
+              type="button"
+              onClick={() => setShowNote((v) => !v)}
+              aria-expanded={showNote}
+              className={`mt-0.5 flex min-h-[28px] max-w-full items-center gap-1 text-left text-[13px] font-semibold ${
+                song.userFeedback ? "text-fonea-ink" : "text-fonea-teal"
+              }`}
+            >
+              {song.userFeedback ? (
+                <>
+                  <Pencil className="h-3.5 w-3.5 shrink-0 text-fonea-teal" aria-hidden="true" />
+                  <span className="truncate italic">“{song.userFeedback}”</span>
+                  <span className="sr-only">Edit your note</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
+                  Add note
+                </>
+              )}
+            </button>
+          </div>
           <button
-            onClick={onDelete}
-            className="px-2 py-1 text-xs rounded-lg bg-red-600 text-white hover:bg-red-700 border border-red-600 transition-colors"
+            type="button"
+            onClick={() => setShowDetails((v) => !v)}
+            aria-expanded={showDetails}
+            aria-label={`${showDetails ? "Hide" : "Show"} details and more actions for ${song.title}`}
+            className="absolute right-0.5 top-1 grid h-10 w-9 place-items-center rounded-lg text-fonea-ink-2 hover:bg-fonea-paper"
           >
-            Delete
+            <MoreVertical className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Decision stub */}
+        <div className="ticket-perf my-2 flex w-[118px] flex-col items-center justify-center gap-1 px-2">
+          {needsReview ? (
+            <button
+              type="button"
+              onClick={onReverify}
+              className="min-h-[44px] whitespace-nowrap rounded-lg border-[1.5px] border-fonea-rule bg-fonea-stock px-3 text-xs font-bold text-fonea-ink"
+            >
+              Re-verify
+            </button>
+          ) : decision === "pending" ? (
+            <DecisionButtons value={decision} onChange={handleDecision} compact />
+          ) : (
+            <>
+              <span
+                className={`-rotate-6 rounded-md border-[2.5px] px-1.5 py-1 text-center text-sm font-extrabold leading-none ${
+                  decision === "keep" ? "border-fonea-teal bg-fonea-teal-tint text-fonea-teal" : "border-fonea-magenta bg-fonea-magenta-tint text-fonea-magenta"
+                }`}
+              >
+                {decision === "keep" ? "Kept" : "Skipped"}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleDecision("pending")}
+                className="min-h-[32px] px-2 text-xs font-semibold text-fonea-ink-2 underline underline-offset-2"
+              >
+                Change
+              </button>
+            </>
+          )}
+        </div>
+
       </div>
 
-      {/* MAIN CONTENT */}
-      <div className="flex gap-4">
-        {song.albumArtUrl && (
-          <div className="flex-shrink-0">
-            <img
-              src={song.albumArtUrl}
-              alt={`${song.title} album cover`}
-              className="w-32 h-32 rounded-xl object-cover shadow-md border border-gray-600"
-            />
-          </div>
-        )}
-
-        <div className="flex-1 mb-3">
-          {/* Title */}
-          <input
-            value={song.title}
-            onChange={(e) => set("title", e.target.value)}
-            placeholder="Title"
-            className="w-full px-0 py-1 border-b border-gray-500/60 bg-transparent text-white placeholder-gray-500 text-lg font-bold focus:outline-none focus:border-emerald-500"
+      {showNote && (
+        <div className="mt-1 rounded-xl bg-fonea-stock p-3 shadow-[0_1px_2px_rgba(27,31,59,0.12)]">
+          <label htmlFor={`note-${song.id}`} className="text-sm font-semibold text-fonea-ink">
+            Your note on this song
+          </label>
+          <textarea
+            id={`note-${song.id}`}
+            autoFocus
+            value={song.userFeedback ?? ""}
+            onChange={(e) => set("userFeedback", e.target.value)}
+            placeholder="Why keep or skip it? What do you want more or less of?"
+            rows={2}
+            className="mt-1.5 w-full resize-none rounded-lg border-[1.5px] border-fonea-rule bg-fonea-stock px-3 py-2 text-base text-fonea-ink placeholder:text-[#6b7192] focus:border-[#2f5bff] focus:outline-none"
           />
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-xs text-fonea-ink-2">Fonea uses it when you refine the next round.</p>
+            <button
+              type="button"
+              onClick={() => setShowNote(false)}
+              className="min-h-[40px] rounded-lg bg-fonea-ink px-4 text-sm font-bold text-white"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
 
-          {/* Artist · Album · Year · Duration */}
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            <input
-              value={song.artist}
-              onChange={(e) => set("artist", e.target.value)}
-              placeholder="Artist"
-              className="bg-transparent border-b border-transparent focus:border-emerald-500 text-white px-0 py-0.5 focus:outline-none"
-            />
-
-            {song.album && <span className="text-gray-500">·</span>}
-
-            <input
-              value={song.album ?? ""}
-              onChange={(e) => set("album", e.target.value)}
-              placeholder="Album"
-              className="bg-transparent border-b border-transparent focus:border-emerald-500 text-gray-300 px-0 py-0.5 focus:outline-none"
-            />
-
-            {song.year && <span className="text-gray-500">·</span>}
-
-            <input
-              value={song.year ?? ""}
-              onChange={(e) => set("year", e.target.value)}
-              placeholder="Year"
-              className="bg-transparent border-b border-transparent focus:border-emerald-500 text-gray-400 px-0 py-0.5 focus:outline-none w-14"
-            />
-
-            {song.duration && (
-              <>
-                <span className="text-gray-500">·</span>
-                <span className="text-gray-400">{formatDuration(song.duration)}</span>
-              </>
+      {showDetails && (
+        <div className="mt-1 rounded-xl bg-gray-700 p-4 text-white">
+          {/* TOP META ROW */}
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            {song.overallSyncStatus && (
+              <div className="sync-indicator relative">
+                {getSyncStatusIndicator(song)}
+                {getSyncDetailsTooltip(song)}
+              </div>
             )}
-
-            {song.musicBrainzId && (
-              <>
-                <span className="text-gray-500">·</span>
-                <a
-                  href={`https://musicbrainz.org/recording/${song.musicBrainzId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-purple-400 hover:text-purple-300 text-xs underline"
-                  title="View on MusicBrainz"
-                >
-                  MusicBrainz ↗
-                </a>
-              </>
+            {status === "verified" && song.verificationSource && (
+              <span className="rounded-full border border-emerald-500 bg-emerald-600 px-2 py-1 text-xs font-medium text-white">
+                Verified on {getVerificationSourceLabel(song.verificationSource)}
+              </span>
+            )}
+            {song.addedAt && <span className="text-xs text-gray-300">Added {formatTimestamp(song.addedAt)}</span>}
+            {needsReview && (
+              <button
+                onClick={onReverify}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-gray-500 px-3 text-xs font-medium text-gray-100 hover:bg-gray-600"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Re-verify
+              </button>
             )}
           </div>
 
-          {/* ISRC */}
-          {song.isrc && (
-            <div className="mt-1 text-xs text-gray-400">
-              <span className="font-medium">ISRC:</span> {song.isrc}
-            </div>
-          )}
+          {/* Editable fields */}
+          <div className="grid grid-cols-2 gap-2">
+            <label className="col-span-2 text-xs text-gray-300">
+              Title
+              <input value={song.title} onChange={(e) => set("title", e.target.value)} placeholder="Title"
+                className="mt-1 w-full rounded-lg border border-gray-500 bg-gray-600 px-3 py-2 text-base font-bold text-white focus:border-emerald-500 focus:outline-none" />
+            </label>
+            <label className="col-span-2 text-xs text-gray-300 sm:col-span-1">
+              Artist
+              <input value={song.artist} onChange={(e) => set("artist", e.target.value)} placeholder="Artist"
+                className="mt-1 w-full rounded-lg border border-gray-500 bg-gray-600 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+            </label>
+            <label className="text-xs text-gray-300">
+              Album
+              <input value={song.album ?? ""} onChange={(e) => set("album", e.target.value)} placeholder="Album"
+                className="mt-1 w-full rounded-lg border border-gray-500 bg-gray-600 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+            </label>
+            <label className="text-xs text-gray-300">
+              Year
+              <input value={song.year ?? ""} onChange={(e) => set("year", e.target.value)} placeholder="Year"
+                className="mt-1 w-full rounded-lg border border-gray-500 bg-gray-600 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+            </label>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-300">
+            {song.duration && <span className="tabular-nums">Duration {formatDuration(song.duration)}</span>}
+            {song.isrc && <span>ISRC {song.isrc}</span>}
+            {song.musicBrainzId && (
+              <a href={`https://musicbrainz.org/recording/${song.musicBrainzId}`} target="_blank" rel="noopener noreferrer"
+                className="text-purple-300 underline hover:text-purple-200" title="View on MusicBrainz">
+                MusicBrainz ↗
+              </a>
+            )}
+          </div>
 
           {/* WHY ChatGPT recommended */}
           {song.comments && (
-            <div className="mt-3 p-3 bg-amber-900/30 border border-amber-700/50 rounded-lg">
-              <p className="text-xs font-medium text-amber-400 mb-1">
-                Why ChatGPT recommended:
-              </p>
-              <p className="text-sm text-gray-300 italic">"{song.comments}"</p>
+            <div className="mt-3 rounded-lg border border-amber-700/50 bg-amber-900/30 p-3">
+              <p className="mb-1 text-xs font-medium text-amber-300">Why it's here</p>
+              <p className="text-sm text-gray-100">{song.comments}</p>
             </div>
           )}
-        </div>
-      </div>
 
-      {/* 🆕 NEW: AUDIO PREVIEW PLAYER */}
-      {song.previewUrl && (
-        <div className="mt-4">
-          <AudioPlayer
-            previewUrl={song.previewUrl}
-            title={song.title}
-            artist={song.artist}
-            songId={song.id}
-          />
-        </div>
-      )}
+          {/* AUDIO PREVIEW PLAYER (shows "No preview available" when there is none) */}
+          <div className="mt-4">
+            <AudioPlayer previewUrl={song.previewUrl} title={song.title} artist={song.artist} songId={song.id} />
+          </div>
 
       {/* 🆕 ENHANCED: Platform Links Section with On-Demand Fetching */}
       <div className="mt-4 p-3 bg-gray-800/50 border border-gray-600 rounded-lg">
@@ -639,22 +711,15 @@ const getPlatformUrl = (platform: PlatformType): string => {
         )}
       </div>
 
-      {/* 🆕 USER FEEDBACK FIELD */}
-      <div className="mt-3 mb-2">
-        <label className="block text-sm font-medium text-gray-300 mb-1">
-          📝 Your feedback (will be sent back to ChatGPT):
-        </label>
-        <textarea
-          value={song.userFeedback ?? ""}
-          onChange={(e) => set("userFeedback", e.target.value)}
-          placeholder="Tell ChatGPT why you kept/skipped this song, or what you'd like more of..."
-          rows={2}
-          className="w-full px-3 py-2 rounded-xl border border-gray-500 bg-gray-600 text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
-        />
-        <p className="text-xs text-gray-400 mt-1">
-          Example: "Love the groove" · "Too slow for this context" · "More like this please"
-        </p>
-      </div>
+          <button
+            onClick={onDelete}
+            className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#ff8fbb] hover:text-white"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            Delete song
+          </button>
+        </div>
+      )}
 
       {/* Playlist Modal */}
       {showPlaylistModal && (

@@ -14,7 +14,27 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
+      fontFamily: {
+        sans: ['Archivo', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        // Fonea redesign (roadmap 1.4b, direction A "Entrada")
+        fonea: {
+          ink: '#1b1f3b',
+          'ink-2': '#4a5072',
+          'ink-3': '#343a63',
+          paper: '#f1f3f7',
+          stock: '#ffffff',
+          rule: '#d5d9e4',
+          teal: '#086a6d',
+          'teal-tint': '#dff1f1',
+          magenta: '#c51f63',
+          'magenta-tint': '#fbe3ed',
+          sun: '#f2b705',
+          'sun-shadow': '#c99600',
+          warn: '#7a5600',
+          'warn-tint': '#fff6dc',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

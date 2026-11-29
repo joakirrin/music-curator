@@ -1,4 +1,6 @@
 // src/components/Toolbar.tsx
+// Desktop library actions (roadmap 1.4b). On phones these live in the menu sheet,
+// the bottom bar (Chat, Create playlist) and the progress row (Refine).
 import type { Song } from "../types/song";
 import type { Playlist } from "../types/playlist";
 
@@ -9,86 +11,63 @@ type Props = {
   onExportFeedback: () => void;
   onOpenPlaylistsDrawer: () => void;
   onOpenCreatePlaylist: () => void;
-  onOpenImportYouTube: () => void; // 🆕 CHUNK 7: Import from YouTube
+  onOpenImportYouTube: () => void;
 };
 
-export default function Toolbar({ 
-  songs, 
+const outline =
+  "min-h-[40px] px-3 rounded-xl border border-fonea-rule bg-fonea-stock text-fonea-ink text-sm font-semibold hover:border-fonea-ink transition-colors inline-flex items-center gap-2";
+
+export default function Toolbar({
+  songs,
   playlists,
-  onClear, 
+  onClear,
   onExportFeedback,
   onOpenPlaylistsDrawer,
   onOpenCreatePlaylist,
-  onOpenImportYouTube, // 🆕 CHUNK 7
+  onOpenImportYouTube,
 }: Props) {
   // Calculate Keep songs count for Create Playlist badge
-  const keepCount = songs.filter(s => s.feedback === 'keep').length;
+  const keepCount = songs.filter((s) => s.feedback === "keep").length;
 
   return (
-    <div className="container mx-auto px-4 py-4 flex items-center gap-2 border-b border-gray-700 bg-gray-900 flex-wrap">
-      {/* 🆕 CHUNK 7: Import from YouTube Button */}
-      <button
-        onClick={onOpenImportYouTube}
-        className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-red-600 text-white border-red-600 hover:bg-red-700 font-medium transition-colors inline-flex items-center gap-2"
-        title="Import a playlist from YouTube"
-      >
-        <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-        </svg>
-        <span>Import from YouTube</span>
-      </button>
+    <div className="hidden sm:block bg-fonea-paper">
+      <div className="container mx-auto px-4 pt-4 flex items-center gap-2 flex-wrap">
+        <button
+          onClick={onExportFeedback}
+          className="min-h-[40px] px-4 rounded-xl bg-fonea-sun text-fonea-ink text-sm font-bold shadow-[0_2px_0_#c99600] hover:brightness-105 transition"
+        >
+          Refine with Feedback
+        </button>
 
-      {/* ChatGPT Import Button - HIDDEN (Phase 2.1) 
-          Keeping code for potential fallback, but hiding in favor of integrated chat */}
-      {/* <button
-        onClick={onOpenChatGPTModal}
-        className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 font-medium transition-colors"
-      >
-        🤖 Import from ChatGPT
-      </button> */}
+        <button
+          onClick={onOpenCreatePlaylist}
+          className="min-h-[40px] px-4 rounded-xl bg-fonea-ink text-white text-sm font-bold hover:bg-fonea-ink-3 transition-colors inline-flex items-center gap-2"
+        >
+          Create Playlist
+          {keepCount > 0 && (
+            <span className="px-1.5 rounded-full bg-fonea-sun text-fonea-ink text-xs font-bold tabular-nums">{keepCount}</span>
+          )}
+        </button>
 
-      {/* 🆕 PHASE 2.2: Refine with Feedback Button (renamed from Export Feedback) */}
-      <button
-        onClick={onExportFeedback}
-        className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-blue-600 text-white border-blue-600 hover:bg-blue-700 font-medium transition-colors"
-      >
-        🎯 Refine with Feedback
-      </button>
-
-      {/* ✅ NEW: Create Playlist Button */}
-      <button
-        onClick={onOpenCreatePlaylist}
-        className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-purple-600 text-white border-purple-600 hover:bg-purple-700 font-medium transition-colors inline-flex items-center gap-2"
-      >
-        <span>➕</span>
-        <span>Create Playlist</span>
-        {keepCount > 0 && (
-          <span className="px-1.5 py-0.5 rounded-full bg-purple-700 text-xs font-bold">
-            {keepCount}
-          </span>
+        {playlists.length > 0 && (
+          <button onClick={onOpenPlaylistsDrawer} className={outline}>
+            <span className="tabular-nums">{playlists.length}</span> playlist{playlists.length !== 1 ? "s" : ""}
+          </button>
         )}
-      </button>
 
-      {/* ✅ NEW: Playlists Counter Button - opens drawer */}
-      {playlists.length > 0 && (
-        <button
-          onClick={onOpenPlaylistsDrawer}
-          className="px-3 py-2 rounded-xl border shadow-sm text-sm bg-gray-700 text-white border-gray-600 hover:bg-gray-600 font-medium transition-colors inline-flex items-center gap-2"
-        >
-          <span>📚</span>
-          <span>{playlists.length} playlist{playlists.length !== 1 ? 's' : ''}</span>
+        <button onClick={onOpenImportYouTube} className={outline} title="Import a playlist from YouTube">
+          Import from YouTube
         </button>
-      )}
 
-      {/* Delete All Button */}
-      {onClear && (
-        <button
-          onClick={onClear}
-          className="ml-auto px-3 py-2 rounded-xl border shadow-sm text-sm bg-red-600 text-white border-red-600 hover:bg-red-700 transition-colors"
-        >
-          Delete All
-        </button>
-      )}
+        {onClear && (
+          <button
+            onClick={onClear}
+            className="ml-auto min-h-[40px] px-3 rounded-xl border border-fonea-magenta/40 bg-fonea-stock text-fonea-magenta text-sm font-semibold hover:bg-fonea-magenta-tint transition-colors"
+          >
+            Delete All
+          </button>
+        )}
+      </div>
     </div>
   );
 }

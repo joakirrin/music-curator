@@ -1,9 +1,11 @@
 // src/components/SessionIndicator.tsx
 /**
- * Displays current session duration and provides "New Session" button
+ * Displays current session duration and provides "New Session" button (desktop).
+ * On phones the same action lives in the menu sheet.
  */
 
 import { useSessionState } from '@/hooks/useSessionState';
+import { confirmNewSession } from '@/utils/confirmNewSession';
 
 type Props = {
   songCount: number;
@@ -13,45 +15,25 @@ type Props = {
 export function SessionIndicator({ songCount, onNewSession }: Props) {
   const { formattedDuration } = useSessionState();
 
-  const handleNewSession = () => {
-    if (songCount > 0) {
-      const confirm = window.confirm(
-        '🔄 Start a new session?\n\n' +
-        'This will clear your chat and library.\n' +
-        'Songs in playlists will be kept.'
-      );
-      if (confirm) {
-        onNewSession();
-      }
-    } else {
-      onNewSession();
-    }
-  };
-
   return (
-    <div className="container mx-auto px-4 py-3 bg-gray-800 border-b border-gray-700 flex items-center justify-between">
-      <div className="flex items-center gap-4 text-sm text-gray-400">
-        <div className="flex items-center gap-2">
-          <span className="text-emerald-400">🎵</span>
-          <span className="font-medium text-white">{songCount}</span>
-          <span>song{songCount !== 1 ? 's' : ''} in library</span>
+    <div className="hidden sm:block bg-fonea-stock border-b border-fonea-rule">
+      <div className="container mx-auto px-4 py-2 flex items-center justify-between">
+        <div className="flex items-center gap-4 text-sm text-fonea-ink-2">
+          <span>
+            <span className="font-bold text-fonea-ink tabular-nums">{songCount}</span> song{songCount !== 1 ? 's' : ''} in library
+          </span>
+          <span className="hidden md:inline">
+            Session: <span className="font-semibold text-fonea-ink tabular-nums">{formattedDuration}</span>
+          </span>
         </div>
-        
-        <div className="hidden md:flex items-center gap-2">
-          <span className="text-gray-600">·</span>
-          <span className="text-emerald-400">📅</span>
-          <span>Session: <span className="font-medium text-white">{formattedDuration}</span></span>
-        </div>
+        <button
+          onClick={() => confirmNewSession(songCount, onNewSession)}
+          className="min-h-[36px] px-3 rounded-lg border border-fonea-rule bg-fonea-stock text-fonea-ink text-sm font-semibold hover:border-fonea-ink transition-colors"
+          title="Clear chat and library, start fresh session"
+        >
+          New Session
+        </button>
       </div>
-
-      <button
-        onClick={handleNewSession}
-        className="px-3 py-1.5 rounded-lg border border-gray-600 bg-gray-800 text-gray-300 text-sm font-medium hover:bg-gray-700 hover:text-white hover:border-emerald-500 transition-colors inline-flex items-center gap-2"
-        title="Clear chat and library, start fresh session"
-      >
-        <span>🔄</span>
-        <span className="hidden md:inline">New Session</span>
-      </button>
     </div>
   );
 }
