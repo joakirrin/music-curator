@@ -1,5 +1,5 @@
 # 🎧 Fonea — Production Roadmap v13 (Reordered)
-_Last updated: 2025-12-09_
+_Last updated: 2026-11-29_
 
 **Production Status:** Live at foneamusic.com  
 **Users:** <20 (friends & family + Reddit)  
@@ -281,12 +281,12 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-## 1.4b Visual Redesign (Mobile + Desktop)
+## 🟡 1.4b Visual Redesign (Mobile + Desktop) — part 1 shipped
 **Why:** The current look needs a proper pass before the swipe deck (1.5) is built on top of it  
 **Priority:** Before 1.5 (the swipe deck reuses these colors, button sizes and card style)
 
 **Tasks:**
-- Colors and proportions of the buttons (Keep / Skip / Pending sizes consistent)
+- Colors and proportions of the buttons (Keep / Skip; Pending is a state, not a button)
 - Compact song list
 - Collapsed filters (expand on demand)
 - Usable search box
@@ -300,7 +300,21 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 **Chosen direction (2026-11-29):** A, "Entrada" (`docs/design-proposals/a-entrada.html`). Each song is a concert ticket; Keep/Skip are stamped on the stub, with "Change" to undo. Navy ink shell, teal Keep, magenta Skip, yellow primary action; Archivo typeface. Also required: every verified song in the list can play its preview by tapping its cover (no progress bar needed in the list). The play button over the cover is translucent ("liquid glass") so the cover stays visible. Keep the original Fonea logo (disc and tonearm) in the new palette. Also designed in the same file: saved playlists, create playlist, import from YouTube, open a playlist, library options, and "Delete all songs" (confirmation, quick save of kept songs, 10-minute undo). A later pass added every remaining current feature: Spotify sign-in/out, YouTube connect, Guide, New session, filters (round, decision, verification), bulk Re-verify, song detail (edit fields, listen on Spotify/Apple Music/YouTube/Tidal, MusicBrainz, add to playlist, note, Mark as resolved, delete), export to Spotify and to YouTube (add new / replace / new), export results with Retry failed, playlist options (open, delete), chat (clear history, cancel verification), empty state, and Restore songs. The proposal ends with an inventory table mapping each current feature to its place; the redesign must not drop any of them. B and C stay in the folder as references.
 
-**Estimated:** not estimated yet
+### ✅ Part 1 — in production (2026-11-29, PR #64)
+- New palette, Archivo font (self-hosted), original logo in the new colours, own favicon; Vite template CSS and unused `App.css` removed
+- Song rows are compact tickets: cover with a glass play button and a progress ring while the preview plays; title, artist, status, year, reason; Keep/Skip stub, then a stamp with "Change"
+- **Per-song note on the row:** "Add note" (or the note itself) under the reason opens the editor right under the song. This is a core Fonea feature: it must stay visible, not hidden in the details
+- **Pending is no longer a button:** Keep/Skip only; tapping the active one or "Change" clears the decision. Filter label "Not decided"
+- Song details behind the row's "more" button: edit fields, listen on platforms, MusicBrainz, add to playlist, mark as resolved, Delete
+- Phones: filters folded behind "Filters"; menu with accounts, playlists, import, guide, new session, Delete all; bottom bar with Chat and Create playlist; Refine next to the progress count
+- Desktop: restyled toolbar and session bar; from 768 px the open chat sits beside the list instead of covering it
+- The guide no longer pops up by itself on first visit (still in Guide / menu)
+
+### ⬜ Part 2 — next
+- Restyle in the new look: playlists drawer and playlist detail, create playlist, add to playlist, export to Spotify / YouTube and their results, import from YouTube, clear-library warning, undo banner, chat panel, empty state, guide, song details panel
+- Follow the screens and the inventory table in `a-entrada.html`; no feature may be dropped
+
+**Estimated:** part 2 not estimated yet
 
 ---
 
@@ -318,7 +332,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 - Listen to the preview from the card (with an alternative link when there is no preview); audio stops when the card changes or the deck closes.
 - Keep/Skip buttons in addition to the swipe gesture; "decide later", undo and a counter.
 - Closing the deck does not lose decisions already made.
-- Optional note per song, reusing the existing `userFeedback` field.
+- Optional note per song, reusing the existing `userFeedback` field (the same note the list row shows since 1.4b part 1).
 - No conflict with page scroll or with the browser back gesture.
 - Final summary screen to ask for more recommendations or create a playlist.
 - Test on a real iPhone (Chrome and Safari).
@@ -823,7 +837,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 8. **Toolbar Redesign** → 1-2 days
 9. **Card/Table View Toggle** → 1-2 days
 10. **Keyboard Shortcuts** → 4-6 hours
-- **Visual Redesign, mobile + desktop** (1.4b, before 1.5) → not estimated yet
+- **Visual Redesign, mobile + desktop** (1.4b, before 1.5) → part 1 ✅ in production (PR #64); part 2 next
 - **Swipe to Keep/Skip on mobile** (1.5) → not estimated yet
 
 **Total:** 1 week full-time
@@ -834,7 +848,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 11. **Duplicates Management** → 1 week
 12. **Playlist Editing Improvements** → 1 week
 13. **Bulk Operations** → 3-4 days
-14. **Guided Onboarding** → 1 week
+14. **Guided Onboarding** → 1 week (the automatic guide pop-up was removed in 1.4b; new onboarding must not interrupt)
 
 **Total:** 3-4 weeks
 
@@ -968,7 +982,7 @@ _Partial: Microsoft Clarity with consent. Missing most key events._
 
 ---
 
-**Last Updated:** December 9, 2025  
-**Current Focus:** YouTube Integration - Chunk 5 (Import Service)  
+**Last Updated:** November 29, 2026  
+**Current Focus:** Visual redesign part 2 (1.4b), then the swipe deck (1.5)  
 **Next Review:** After Phase 0 completion (~2 weeks)  
 **Status:** Production (foneamusic.com) - <20 users - Growth mode
