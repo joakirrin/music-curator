@@ -149,7 +149,7 @@ export default function FilterBar({
                 <option value="all">All</option>
                 <option value="keep">Keep</option>
                 <option value="skip">Skip</option>
-                <option value="pending">Pending</option>
+                <option value="pending">Not decided</option>
               </select>
             </label>
 

@@ -1,5 +1,6 @@
-import { Check, Clock, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 
+// "pending" is a state (no decision yet), not a button
 export type Decision = "keep" | "skip" | "pending";
 
 const OPTIONS = [
@@ -21,35 +22,25 @@ const OPTIONS = [
     pressed: "bg-fonea-magenta text-white border-fonea-magenta",
     badge: "text-fonea-magenta",
   },
-  {
-    value: "pending",
-    label: "Pending",
-    pressedLabel: "Pending",
-    Icon: Clock,
-    idle: "bg-fonea-stock text-fonea-ink-2 border-fonea-rule hover:border-fonea-ink",
-    pressed: "bg-fonea-ink-2 text-white border-fonea-ink-2",
-    badge: "text-fonea-ink-2",
-  },
 ] as const;
 
 type Props = {
   value: Decision;
   onChange: (next: Decision) => void;
-  /** Keep and Skip only, stacked icon over label: used in the row's decision stub */
+  /** Stacked icon over label: used in the row's decision stub */
   compact?: boolean;
 };
 
 // Equal-width columns and a single line of text: no state can change a button's size.
-// Tapping the active Keep or Skip returns the song to Pending.
+// Tapping the active Keep or Skip clears the decision (back to pending).
 export const DecisionButtons = ({ value, onChange, compact = false }: Props) => {
-  const options = compact ? OPTIONS.filter((o) => o.value !== "pending") : OPTIONS;
   return (
     <div
       role="group"
       aria-label="Your decision"
-      className={compact ? "grid grid-cols-2 gap-1.5" : "grid w-full grid-cols-3 gap-2 sm:w-[360px]"}
+      className={compact ? "grid grid-cols-2 gap-1.5" : "grid w-full grid-cols-2 gap-2 sm:w-[260px]"}
     >
-      {options.map(({ value: option, label, pressedLabel, Icon, idle, pressed, badge }) => {
+      {OPTIONS.map(({ value: option, label, pressedLabel, Icon, idle, pressed, badge }) => {
         const isPressed = value === option;
         return (
           <button

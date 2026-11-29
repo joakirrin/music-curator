@@ -19,7 +19,6 @@ import { PlaylistsDrawer } from "./components/PlaylistsDrawer";
 // Guide / Empty state onboarding
 import GuideDrawer from "@/components/GuideDrawer";
 import EmptyState from "@/components/EmptyState";
-import { useOnboardingFlag } from "@/hooks/useOnboardingFlag";
 import "@/styles/guide.css";
 
 // ✅ ANALYTICS & PRIVACY: GDPR-compliant setup
@@ -48,9 +47,8 @@ import { ClearLibraryWarningModal } from "./components/ClearLibraryWarningModal"
 const DEV = import.meta.env.DEV;
 
 export default function App() {
-  // --- Onboarding / Guide ---
+  // --- Guide (opens only on request; no automatic pop-up on first visit) ---
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { open: onboardingOpen, close: onboardingClose } = useOnboardingFlag();
 
   // --- Core state ---
   const { songs, setSongs } = useSongsState([]);
@@ -797,7 +795,8 @@ const handleExportFeedback = useCallback(() => {
   return (
     // 🆕 WRAP EVERYTHING WITH AudioProvider - THIS IS THE ONLY CHANGE IN THE RETURN STATEMENT
     <AudioProvider>
-      <div className="min-h-screen bg-fonea-paper flex flex-col">
+      {/* From md up the chat panel (400px, fixed right) sits beside the page instead of covering it */}
+      <div className={`min-h-screen bg-fonea-paper flex flex-col transition-[padding] duration-300 ${isChatOpen ? "md:pr-[400px]" : ""}`}>
         {/* ✅ GDPR-COMPLIANT PRIVACY SYSTEM */}
         <CookieConsentBanner />
         <PrivacyRouteHandler />
@@ -959,11 +958,8 @@ const handleExportFeedback = useCallback(() => {
         />
 
         <GuideDrawer
-          open={drawerOpen || onboardingOpen}
-          onClose={() => {
-            setDrawerOpen(false);
-            onboardingClose();
-          }}
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
         />
         
         {/* 🆕 PHASE 2: Persistent Undo Indicator */}

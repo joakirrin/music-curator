@@ -3,39 +3,47 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { DecisionButtons, type Decision } from "./DecisionButtons";
 
+// Pending is a state (no decision yet), not a button
 const states: Decision[] = ["keep", "skip", "pending"];
+const buttons: Decision[] = ["keep", "skip"];
 
-const render = (value: Decision) =>
-  renderToStaticMarkup(createElement(DecisionButtons, { value, onChange: () => {} }));
+const render = (value: Decision, compact = false) =>
+  renderToStaticMarkup(createElement(DecisionButtons, { value, onChange: () => {}, compact }));
 
-const buttonsOf = (value: Decision) =>
-  render(value).match(/<button.*?<\/button>/g) ?? [];
+const buttonsOf = (value: Decision, compact = false) =>
+  render(value, compact).match(/<button.*?<\/button>/g) ?? [];
 
 const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
 
-describe("DecisionButtons (BUG-004)", () => {
-  it.each(states)("marks only %s as pressed", (value) => {
+describe("DecisionButtons", () => {
+  it.each(states)("marks only the matching button as pressed when %s", (value) => {
     expect(buttonsOf(value).map((b) => b.includes('aria-pressed="true"'))).toEqual(
-      states.map((s) => s === value),
+      buttons.map((b) => b === value),
     );
   });
 
+  it("has no Pending button", () => {
+    expect(buttonsOf("pending").map(textOf)).toEqual(["Keep", "Skip"]);
+  });
+
   it("changes the text of the selected button", () => {
-    expect(buttonsOf("keep").map(textOf)).toEqual(["Kept", "Skip", "Pending"]);
-    expect(buttonsOf("skip").map(textOf)).toEqual(["Keep", "Skipped", "Pending"]);
+    expect(buttonsOf("keep").map(textOf)).toEqual(["Kept", "Skip"]);
+    expect(buttonsOf("skip").map(textOf)).toEqual(["Keep", "Skipped"]);
   });
 
-  it.each(states)("gives every button the same size classes when %s is selected", (value) => {
-    for (const button of buttonsOf(value)) {
-      expect(button).toContain("h-11"); // 44px
-      expect(button).toContain("whitespace-nowrap");
-      expect(button).toContain("<svg");
-      expect(button).not.toMatch(/scale-|flex-1/);
+  it.each([false, true])("gives every button the same 44px size (compact: %s)", (compact) => {
+    for (const value of states) {
+      for (const button of buttonsOf(value, compact)) {
+        expect(button).toContain("h-11"); // 44px
+        expect(button).toContain("whitespace-nowrap");
+        expect(button).toContain("<svg");
+        expect(button).not.toMatch(/scale-|flex-1/);
+      }
+      expect(render(value, compact)).toContain("grid-cols-2");
     }
-    expect(render(value)).toContain("grid-cols-3");
   });
 
-  it("selects an option, and returns to pending when the active one is tapped again", () => {
+  it("selects an option, and clears the decision when the active one is tapped again", () => {
     for (const value of states) {
       const onChange = vi.fn();
       const group = DecisionButtons({ value, onChange }) as ReactElement<{
@@ -43,7 +51,7 @@ describe("DecisionButtons (BUG-004)", () => {
       }>;
       group.props.children.forEach((button) => button.props.onClick());
       expect(onChange.mock.calls.map(([next]) => next)).toEqual(
-        states.map((tapped) => (tapped === value ? "pending" : tapped)),
+        buttons.map((tapped) => (tapped === value ? "pending" : tapped)),
       );
     }
   });

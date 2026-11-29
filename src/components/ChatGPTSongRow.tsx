@@ -2,7 +2,7 @@
 // ✅ ENHANCED: Now includes Apple Music preview player and on-demand platform link resolution
 
 import { useState } from "react";
-import { AlertTriangle, Check, Music, MoreVertical, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
+import { AlertTriangle, Check, Music, MoreVertical, Pause, Pencil, Play, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { useAudio } from "@/contexts/AudioContext";
 import type { Song } from "../types/song";
 import type { Playlist } from "../types/playlist";
@@ -123,8 +123,14 @@ export const ChatGPTSongRow = ({
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   // Full details (edit fields, platform links, note, delete) open from the "more" button
   const [showDetails, setShowDetails] = useState(false);
-  const { isPlaying, toggle } = useAudio();
+  // Per-song feedback for the next round, edited right under the row
+  const [showNote, setShowNote] = useState(false);
+  const { isPlaying, toggle, currentTime, duration } = useAudio();
   const playing = isPlaying(song.id);
+  // Preview progress drawn as a ring around the play button
+  const RING_R = 18;
+  const RING_C = 2 * Math.PI * RING_R;
+  const progress = playing && duration > 0 ? Math.min(currentTime / duration, 1) : 0;
   
   // 🆕 NEW STATE: Platform link loading states
   const [platformLinkStates, setPlatformLinkStates] = useState<Record<PlatformType, PlatformLinkState>>({
@@ -153,8 +159,7 @@ export const ChatGPTSongRow = ({
   const handleDecision = (next: Decision) => {
     if (next === (song.feedback ?? "pending")) return;
     set("feedback", next);
-    const name = { keep: "Keep", skip: "Skip", pending: "Pending" }[next];
-    toast.success(`Marked as ${name}`, { duration: 1500 });
+    toast.success(next === "pending" ? "Decision cleared" : `Marked as ${next === "keep" ? "Keep" : "Skip"}`, { duration: 1500 });
   };
 
   const getVerificationSourceLabel = (source?: string) => {
@@ -304,6 +309,13 @@ const getPlatformUrl = (platform: PlatformType): string => {
             ) : (
               !song.previewUrl && <Music className="absolute inset-0 m-auto h-6 w-6 text-fonea-ink-2" aria-hidden="true" />
             )}
+            {playing && (
+              <svg className="pointer-events-none absolute inset-0 m-auto h-11 w-11 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r={RING_R} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="3" />
+                <circle cx="22" cy="22" r={RING_R} fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round"
+                  strokeDasharray={RING_C} strokeDashoffset={RING_C * (1 - progress)} />
+              </svg>
+            )}
             {song.previewUrl && (
               <button
                 type="button"
@@ -327,6 +339,27 @@ const getPlatformUrl = (platform: PlatformType): string => {
               {song.round && <span className="hidden tabular-nums sm:inline">Round {song.round}</span>}
             </p>
             {song.comments && <p className="mt-0.5 truncate text-[13px] text-fonea-ink-2">{song.comments}</p>}
+            <button
+              type="button"
+              onClick={() => setShowNote((v) => !v)}
+              aria-expanded={showNote}
+              className={`mt-0.5 flex min-h-[28px] max-w-full items-center gap-1 text-left text-[13px] font-semibold ${
+                song.userFeedback ? "text-fonea-ink" : "text-fonea-teal"
+              }`}
+            >
+              {song.userFeedback ? (
+                <>
+                  <Pencil className="h-3.5 w-3.5 shrink-0 text-fonea-teal" aria-hidden="true" />
+                  <span className="truncate italic">“{song.userFeedback}”</span>
+                  <span className="sr-only">Edit your note</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
+                  Add note
+                </>
+              )}
+            </button>
           </div>
           <button
             type="button"
@@ -372,6 +405,33 @@ const getPlatformUrl = (platform: PlatformType): string => {
         </div>
 
       </div>
+
+      {showNote && (
+        <div className="mt-1 rounded-xl bg-fonea-stock p-3 shadow-[0_1px_2px_rgba(27,31,59,0.12)]">
+          <label htmlFor={`note-${song.id}`} className="text-sm font-semibold text-fonea-ink">
+            Your note on this song
+          </label>
+          <textarea
+            id={`note-${song.id}`}
+            autoFocus
+            value={song.userFeedback ?? ""}
+            onChange={(e) => set("userFeedback", e.target.value)}
+            placeholder="Why keep or skip it? What do you want more or less of?"
+            rows={2}
+            className="mt-1.5 w-full resize-none rounded-lg border-[1.5px] border-fonea-rule bg-fonea-stock px-3 py-2 text-base text-fonea-ink placeholder:text-[#6b7192] focus:border-[#2f5bff] focus:outline-none"
+          />
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-xs text-fonea-ink-2">Fonea uses it when you refine the next round.</p>
+            <button
+              type="button"
+              onClick={() => setShowNote(false)}
+              className="min-h-[40px] rounded-lg bg-fonea-ink px-4 text-sm font-bold text-white"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
 
       {showDetails && (
         <div className="mt-1 rounded-xl bg-gray-700 p-4 text-white">
@@ -649,23 +709,6 @@ const getPlatformUrl = (platform: PlatformType): string => {
             <span>Mark as Resolved</span>
           </button>
         )}
-      </div>
-
-      {/* 🆕 USER FEEDBACK FIELD */}
-      <div className="mt-3 mb-2">
-        <label className="block text-sm font-medium text-gray-300 mb-1">
-          📝 Your feedback (will be sent back to ChatGPT):
-        </label>
-        <textarea
-          value={song.userFeedback ?? ""}
-          onChange={(e) => set("userFeedback", e.target.value)}
-          placeholder="Tell ChatGPT why you kept/skipped this song, or what you'd like more of..."
-          rows={2}
-          className="w-full px-3 py-2 rounded-xl border border-gray-500 bg-gray-600 text-white placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
-        />
-        <p className="text-xs text-gray-400 mt-1">
-          Example: "Love the groove" · "Too slow for this context" · "More like this please"
-        </p>
       </div>
 
           <button
